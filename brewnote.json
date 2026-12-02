@@ -120,9 +120,10 @@
  ],
  "beans": [
   {
-   "alias": "티티랩 언노트",
+   "alias": "아이덴티티 커피랩 에티오피아 시다마 부라 아게나 허니",
    "roaster": "아이덴티티 커피랩",
    "country": "Ethiopia",
+   "blendRatio": "",
    "region": "Heri Agena, Bura, Sidama",
    "farm": "Karamo Station",
    "variety": "74158",
@@ -131,7 +132,7 @@
    "roastLevel": "Extra light",
    "cupNotes": "Hibiscus, Lychee, Shine muscat, White sugar",
    "finished": false,
-   "updatedAt": 1796179225365,
+   "updatedAt": 1796193766164,
    "id": "mx5ihm0me0b73w"
   },
   {
