@@ -88,12 +88,18 @@
      ],
      "off": []
     },
+    "aroma": {
+     "dry": [],
+     "wet": [],
+     "memo": ""
+    },
     "clean": true,
     "balance": false,
     "liking": 4
    },
    "notes": "",
-   "updatedAt": 1796191471640,
+   "nextTry": "1클릭 굵게",
+   "updatedAt": 1796191496458,
    "id": "mx5pfksr8evb1z"
   }
  ],
