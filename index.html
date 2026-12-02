@@ -317,6 +317,9 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <div class="chips full" id="process-chips"></div>
         <label class="f">배전도<select id="b-level"><option value="">모름</option><option>Extra light</option><option>Light</option><option>Medium light</option><option>Medium</option><option>Medium dark</option><option>Dark</option></select></label>
         <label class="f">컵 노트 (로스터리 설명)<input id="b-cup" placeholder="예: 복숭아, 자스민, 꿀"></label>
+        <label class="f">가격 (원, 원두 값만)<input id="b-price" type="number" inputmode="numeric" placeholder="18000"></label>
+        <label class="f">무게 (g)<input id="b-weight" type="number" inputmode="numeric" placeholder="200"></label>
+        <div class="f readout full" id="b-price-out"></div>
       </div>
       <div class="row">
         <button class="btn ghost" type="button" id="b-reset">비우기</button>
@@ -563,7 +566,16 @@ function renderProcessChips(){ document.querySelectorAll('#process-chips .chip')
 buildProcessChips();
 $('#b-process').addEventListener('input',renderProcessChips);
 let editingBean=null;
-const BEAN_FIELDS=[['alias','#b-alias'],['roaster','#b-roaster'],['country','#b-country'],['blendRatio','#b-ratio'],['region','#b-region'],['farm','#b-farm'],['variety','#b-variety'],['roastDate','#b-roastdate'],['process','#b-process'],['roastLevel','#b-level'],['cupNotes','#b-cup']];
+const BEAN_FIELDS=[['alias','#b-alias'],['roaster','#b-roaster'],['country','#b-country'],['blendRatio','#b-ratio'],['region','#b-region'],['farm','#b-farm'],['variety','#b-variety'],['roastDate','#b-roastdate'],['process','#b-process'],['roastLevel','#b-level'],['cupNotes','#b-cup'],['price','#b-price'],['weight','#b-weight']];
+/* price per 100 g, and per cup using this bean's average dose (or 18 g) */
+const won = n => Math.round(n).toLocaleString('ko-KR')+'원';
+function per100(b){ const p=num(b.price), w=num(b.weight); return (p&&w)? p/w*100 : null; }
+function priceLine(b, mine){
+  const p=per100(b); if(p==null) return '';
+  const doses=(mine||[]).map(x=>x.dose).filter(d=>d>0); const dose=doses.length? doses.reduce((a,x)=>a+x,0)/doses.length : 18;
+  return `${won(num(b.price))} / ${num(b.weight)}g · 100g당 ${won(p)} · 한 잔(${doses.length?'평균 ':''}${Math.round(dose*10)/10}g) 약 ${won(p*dose/100)}`;
+}
+function updatePriceOut(){ const p=per100({price:$('#b-price').value, weight:$('#b-weight').value}); const o=$('#b-price-out'); o.textContent=''; if(p==null) return; o.append('100g당 ', el('b',null,won(p))); }
 function updateRatioField(){
   const multi=countryCount($('#b-country').value)>1, has=!!$('#b-ratio').value.trim();
   $('#b-ratio-wrap').hidden = !(multi||has);
@@ -575,7 +587,8 @@ function updateRatioField(){
 }
 $('#b-country').addEventListener('input',updateRatioField);
 $('#b-ratio').addEventListener('input',updateRatioField);
-function resetBeanForm(){ editingBean=null; $('#b-legend').textContent='새 원두'; BEAN_FIELDS.forEach(([,id])=>$(id).value=''); $('#b-save').textContent='원두 저장'; renderProcessChips(); updateRatioField(); }
+['#b-price','#b-weight'].forEach(s=>$(s).addEventListener('input',updatePriceOut));
+function resetBeanForm(){ editingBean=null; $('#b-legend').textContent='새 원두'; BEAN_FIELDS.forEach(([,id])=>$(id).value=''); $('#b-save').textContent='원두 저장'; renderProcessChips(); updateRatioField(); updatePriceOut(); }
 $('#b-reset').addEventListener('click',resetBeanForm);
 $('#b-save').addEventListener('click',async()=>{
   const data={}; BEAN_FIELDS.forEach(([k,id])=>data[k]=$(id).value.trim());
@@ -618,6 +631,14 @@ function renderBeanInsights(list){
     const vals=el('div','tags'); rows.slice(0,4).forEach(([k,a,n])=>vals.append(el('span','tag'+(a>=4?' good':a<2.5?' off':''),`${k} ${a.toFixed(1)} (${n})`)));
     line.append(vals); tbl.append(line);
   });
+  const priced=rated.filter(b=>per100(b)!=null);
+  if(priced.length){
+    const byScore={}; priced.forEach(b=>(byScore[b.rating]=byScore[b.rating]||[]).push(per100(b)));
+    const line=el('div','ins-line'); line.append(el('span','lbl','100g당 가격'));
+    const t=el('div','tags'); Object.keys(byScore).map(Number).sort((a,b)=>b-a).forEach(s=>{ const a=byScore[s];
+      t.append(el('span','tag'+(s>=4?' good':s<2.5?' off':''),`${s}점 ${won(avg(a))} (${a.length})`)); });
+    line.append(t); tbl.append(line);
+  }
   box.append(tbl);
   const words={}; rated.filter(b=>b.rating>=4).forEach(b=>[...new Set((b.cupNotes||'').split(/[,/·]/).map(w=>w.trim()).filter(Boolean))].forEach(w=>words[w]=(words[w]||0)+1));
   const top=Object.entries(words).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -682,13 +703,14 @@ function renderBeanLib(){
     if(done && b.rating!=null) c.append(el('div','rating-line', RATING[b.rating] + (b.ratingNote?` — ${b.ratingNote}`:'')));
     const meta=[b.roaster, b.country, b.region, b.farm, b.variety, b.process, b.roastLevel].filter(Boolean).join(' · '); if(meta) c.append(el('div','hint',meta));
     const bl=blendLine(b); if(bl) c.append(el('div','hint','블렌드: '+bl));
+    const pl=priceLine(b, logs.filter(x=>x.beanId===b.id)); if(pl) c.append(el('div','stats',pl));
     if(b.cupNotes) c.append(el('div','note','로스터리 노트: '+b.cupNotes));
     const {mine,text}=beanMethods(b); const likes=mine.map(x=>x.t2&&x.t2.liking).filter(Boolean);
     if(mine.length) c.append(el('div','stats',text+(likes.length?` · 최고 선호도 ${Math.max(...likes)}/9`:'')));
     const act=el('div','row');
     const bUse=el('button','btn small','이 원두로 기록'); bUse.type='button'; bUse.onclick=()=>{ resetForm(); $('#f-beanid').value=b.id; onBeanSel(); renderLastBox(); showTab('log'); };
     const bEdit=el('button','btn ghost small','수정'); bEdit.type='button';
-    bEdit.onclick=()=>{ editingBean=b.id; $('#b-legend').textContent='원두 수정'; BEAN_FIELDS.forEach(([k,id])=>$(id).value=b[k]||''); $('#b-save').textContent='수정 저장'; renderProcessChips(); updateRatioField(); window.scrollTo(0,0); };
+    bEdit.onclick=()=>{ editingBean=b.id; $('#b-legend').textContent='원두 수정'; BEAN_FIELDS.forEach(([k,id])=>$(id).value=b[k]||''); $('#b-save').textContent='수정 저장'; renderProcessChips(); updateRatioField(); updatePriceOut(); window.scrollTo(0,0); };
     const save=async(patch,msg)=>{ try{ await beansCol.doc(b.id).set({...b, ...patch, updatedAt:Date.now()}); if(msg) toast(msg); }catch{ toast('저장하지 못했어요'); } };
     const openRater=()=>{ if(c.querySelector('.rater')) return; act.hidden=true;
       c.append(rater(b, res=>{ if(res===null){ c.querySelector('.rater').remove(); act.hidden=false; return; }
@@ -1246,7 +1268,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02k';
+const APP_VERSION='2026-12-02l';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
