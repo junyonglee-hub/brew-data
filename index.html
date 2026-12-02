@@ -295,7 +295,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <button type="button" aria-selected="false" data-f="brew">브루잉</button>
         <button type="button" aria-selected="false" data-f="espresso">에스프레소</button>
       </div>
-      <input id="search" placeholder="원두 이름으로 찾기">
+      <input id="search" type="search" placeholder="찾기 (예: Ethiopia 오리가미)">
     </div>
     <div class="list" id="notes-list"></div>
   </section>
@@ -1036,10 +1036,20 @@ function renderLegacy(c, x){
   if(x.order&&x.order.length){ const o=el('div','order'); x.order.forEach((n,i)=>{ if(i) o.append(el('span','arrow','→')); o.append(el('span','step',n)); }); c.append(o); }
   if(t.overall) c.append(el('div','score',`총점 ${t.overall}/10`));
 }
+/* search across bean info, gear, recipe, taste words and memos; every word must match (AND) */
+function searchText(x){
+  const bi=x.beanInfo||{}, cur=x.beanId?beans.find(b=>b.id===x.beanId):null, b=x.brew||{}, t=x.t2?normalizeT(x.t2):null;
+  const parts=[x.bean, x.method==='espresso'?'에스프레소 espresso':'브루잉 brewing',
+    ...Object.values(bi), ...(cur?[cur.alias,cur.roaster,cur.country,cur.region,cur.farm,cur.variety,cur.process,cur.roastLevel,cur.cupNotes]:[]),
+    x.grinder, b.dripper, b.filter, b.recipeName, x.notes, x.nextTry];
+  if(t){ parts.push(...Object.values(t.desc).flat(), ...t.aroma.dry, ...t.aroma.wet, t.aroma.memo);
+    STAGES.forEach(([k])=>{ const s=t.stages[k]; if(s) parts.push(...s.sip.flat(), s.memo); }); }
+  return parts.filter(Boolean).join(' ').toLowerCase();
+}
 function renderNotes(){
   const list=$('#notes-list'); list.textContent='';
-  const q=$('#search').value.trim().toLowerCase();
-  const rows=logs.filter(x=>(filter==='all'||x.method===filter)&&(!q||(x.bean||'').toLowerCase().includes(q)));
+  const terms=$('#search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=logs.filter(x=>(filter==='all'||x.method===filter)&&(!terms.length||(t=>terms.every(w=>t.includes(w)))(searchText(x))));
   if(!rows.length){
     const e=el('div','empty'); e.append(el('div',null, logs.length?'조건에 맞는 기록이 없어요':'아직 기록이 없어요. 첫 추출을 기록하면 여기에 쌓여요.'));
     if(!logs.length){ const b=el('button','btn small','첫 기록 쓰기'); b.type='button'; b.addEventListener('click',()=>showTab('log')); e.append(b); }
@@ -1236,7 +1246,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02j';
+const APP_VERSION='2026-12-02k';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
