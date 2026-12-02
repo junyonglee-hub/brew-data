@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="추출 노트">
 <meta name="theme-color" content="#f4f5f3">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>추출 노트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -84,6 +85,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .card .bean{font-weight:600;font-size:16px;overflow-wrap:anywhere}
 .card .date{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.libseg{grid-template-columns:1fr 1fr;margin:14px 0 4px}
 .badge{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:5px;padding:2px 7px;background:var(--sunk);color:var(--muted)}
 .badge.esp{background:var(--accent-soft);color:var(--accent)}
 .stats{font-family:var(--mono);font-size:13px;color:var(--fg);display:flex;flex-wrap:wrap;gap:4px 12px;font-variant-numeric:tabular-nums}
@@ -287,6 +289,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
     </fieldset>
     <datalist id="country-list"><option value="Ethiopia"><option value="Kenya"><option value="Colombia"><option value="Panama"><option value="Guatemala"><option value="Costa Rica"><option value="El Salvador"><option value="Honduras"><option value="Nicaragua"><option value="Brazil"><option value="Peru"><option value="Bolivia"><option value="Ecuador"><option value="Mexico"><option value="Rwanda"><option value="Burundi"><option value="Uganda"><option value="Tanzania"><option value="Indonesia"><option value="Yemen"><option value="China"><option value="Taiwan"></datalist>
     <datalist id="variety-list"><option value="Heirloom"><option value="74110"><option value="74112"><option value="Gesha"><option value="Bourbon"><option value="Pink Bourbon"><option value="Red Bourbon"><option value="Typica"><option value="Caturra"><option value="Catuai"><option value="Pacamara"><option value="SL28"><option value="SL34"><option value="Sidra"><option value="Wush Wush"><option value="Castillo"><option value="Mokka"></datalist>
+    <div class="seg libseg" id="bean-seg"><button type="button" data-v="active" aria-selected="true">마시는 중</button><button type="button" data-v="done" aria-selected="false">다 마심</button></div>
     <div class="list" id="bean-lib"></div>
   </section>
 
@@ -310,6 +313,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <button class="btn" type="button" id="r-save">레시피 저장</button>
       </div>
     </fieldset>
+    <div class="seg libseg" id="recipe-seg"><button type="button" data-v="active" aria-selected="true">쓰는 중</button><button type="button" data-v="done" aria-selected="false">보관함</button></div>
     <div class="list" id="recipe-list"></div>
   </section>
 
@@ -475,7 +479,10 @@ $('#b-save').addEventListener('click',async()=>{
 function renderBeanLib(){
   const list=$('#bean-lib'); list.textContent='';
   if(!beans.length){ list.append(Object.assign(el('div','empty'),{textContent:'등록한 원두가 없어요. 봉투를 뜯을 때 위에서 한 번 등록해 두면, 기록할 땐 고르기만 하면 돼요.'})); return; }
-  const sorted=[...beans].sort((a,b)=>(a.finished-b.finished)||(b.roastDate||'').localeCompare(a.roastDate||''));
+  const nAct=beans.filter(b=>!b.finished).length, nDone=beans.length-nAct;
+  setLibSeg('#bean-seg', beanView, [`마시는 중 ${nAct}`, `다 마심 ${nDone}`]);
+  const sorted=beans.filter(b=>beanView==='done'?b.finished:!b.finished).sort((a,b)=>(b.roastDate||'').localeCompare(a.roastDate||''));
+  if(!sorted.length){ list.append(Object.assign(el('div','empty'),{textContent: beanView==='done'?'다 마신 원두가 없어요.':'마시는 중인 원두가 없어요. 위에서 새 원두를 등록하세요.'})); return; }
   sorted.forEach(b=>{
     const c=el('article','card'); if(b.finished) c.style.opacity='.7';
     const top=el('div','top'); const left=el('div','row'); left.append(el('span','bean',beanLabel(b))); if(b.finished) left.append(el('span','badge','다 마심')); top.append(left);
@@ -496,6 +503,11 @@ function renderBeanLib(){
     act.append(bUse,bEdit,bDone,bDel); c.append(act); list.append(c);
   });
 }
+
+function setLibSeg(sel, cur, labels){ $(sel).querySelectorAll('button').forEach((b,i)=>{ b.textContent=labels[i]; b.setAttribute('aria-selected',String(b.dataset.v===cur)); }); }
+let beanView='active', recipeView='active';
+$('#bean-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; beanView=b.dataset.v; renderBeanLib(); });
+$('#recipe-seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; recipeView=b.dataset.v; renderRecipes(); });
 
 /* ---------- tabs ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
@@ -807,7 +819,9 @@ function renderBeans(){ const dl=$('#bean-list'); dl.textContent=''; [...new Set
 /* ---------- recipes ---------- */
 function renderRecipeSelect(){
   const s=$('#f-recipe'); const cur=s.value; s.textContent=''; const o0=el('option',null,'선택 안 함'); o0.value=''; s.append(o0);
-  recipes.forEach(r=>{ const o=el('option',null,r.name); o.value=r.id; s.append(o); }); s.value=recipes.some(r=>r.id===cur)?cur:'';
+  recipes.filter(r=>!r.archived).forEach(r=>{ const o=el('option',null,r.name); o.value=r.id; s.append(o); });
+  const arc=recipes.filter(r=>r.archived); if(arc.length){ const g=el('optgroup'); g.label='보관한 레시피'; arc.forEach(r=>{ const o=el('option',null,r.name); o.value=r.id; g.append(o); }); s.append(g); }
+  s.value=recipes.some(r=>r.id===cur)?cur:'';
 }
 function resetRecipeForm(){ editingRecipe=null; $('#r-legend').textContent='새 레시피'; ['#r-name','#r-dose','#r-water','#r-temp','#r-grind','#r-steps','#r-notes'].forEach(s=>$(s).value=''); $('#r-save').textContent='레시피 저장'; }
 $('#r-reset').addEventListener('click',resetRecipeForm);
@@ -817,6 +831,7 @@ $('#r-save').addEventListener('click', async ()=>{
   const data={ name:$('#r-name').value.trim(), dripper:$('#r-dripper').value, filter:$('#r-filter').value, dose:num($('#r-dose').value), water:num($('#r-water').value),
     temp:num($('#r-temp').value), grind:$('#r-grind').value.trim(), steps:$('#r-steps').value.trim(), notes:$('#r-notes').value.trim(), updatedAt:Date.now() };
   if(!data.name){ toast('레시피 이름을 적어 주세요'); return; }
+  const oldR=editingRecipe?recipes.find(r=>r.id===editingRecipe):null; data.archived=oldR?!!oldR.archived:false;
   $('#r-save').disabled=true;
   try{ await saveRecipe(data, editingRecipe); toast('레시피를 저장했어요'); resetRecipeForm(); }catch{ toast('저장하지 못했어요'); } finally{ $('#r-save').disabled=false; }
 });
@@ -830,8 +845,13 @@ function renderRecipes(){
     b.onclick=async()=>{ if(!recipesCol) return; b.disabled=true; try{ await saveRecipe({...EXAMPLE_RECIPE, updatedAt:Date.now()}); toast('예시 레시피를 넣었어요'); }catch{ toast('저장하지 못했어요'); b.disabled=false; } };
     e.append(b); list.append(e); return;
   }
-  recipes.forEach(r=>{
+  const nAct=recipes.filter(r=>!r.archived).length;
+  setLibSeg('#recipe-seg', recipeView, [`쓰는 중 ${nAct}`, `보관함 ${recipes.length-nAct}`]);
+  const shown=recipes.filter(r=>recipeView==='done'?r.archived:!r.archived);
+  if(!shown.length){ list.append(Object.assign(el('div','empty'),{textContent: recipeView==='done'?'보관한 레시피가 없어요.':'쓰는 중인 레시피가 없어요. 보관함에서 다시 꺼낼 수 있어요.'})); return; }
+  shown.forEach(r=>{
     const c=el('article','card'); const top=el('div','top'); top.append(el('span','bean',r.name)); c.append(top);
+    const used=logs.filter(x=>x.brew&&x.brew.recipeId===r.id).length; if(used) top.append(el('span','date',`기록 ${used}개`));
     const st=el('div','stats'); const bits=[ (r.dose!=null&&r.water!=null)?`${r.dose}g → ${r.water}g`:null, (r.dose&&r.water)?`1:${(r.water/r.dose).toFixed(1)}`:null, r.temp!=null?`${r.temp}°C`:null, r.grind?`분쇄 ${r.grind}`:null ].filter(Boolean);
     bits.forEach(b=>st.append(el('div',null,b))); c.append(st);
     c.append(el('div','hint',[r.dripper, r.filter&&('필터 '+r.filter)].filter(Boolean).join(' · ')));
@@ -845,7 +865,9 @@ function renderRecipes(){
     const bDel=el('button','btn ghost small danger','삭제'); bDel.type='button';
     bDel.onclick=async()=>{ if(bDel.dataset.armed!=='1'){ bDel.dataset.armed='1'; bDel.textContent='한 번 더 누르면 삭제'; setTimeout(()=>{bDel.dataset.armed='';bDel.textContent='삭제';},3000); return; }
       try{ await recipesCol.doc(r.id).delete(); toast('삭제했어요'); }catch{ toast('삭제하지 못했어요'); } };
-    act.append(bUse,bEdit,bDel); c.append(act); list.append(c);
+    const bArc=el('button','btn ghost small',r.archived?'다시 꺼내기':'보관'); bArc.type='button';
+    bArc.onclick=async()=>{ try{ await recipesCol.doc(r.id).set({...r, archived:!r.archived, updatedAt:Date.now()}); toast(r.archived?'다시 꺼냈어요':'보관함으로 옮겼어요'); }catch{ toast('저장하지 못했어요'); } };
+    act.append(bUse,bEdit,bArc,bDel); c.append(act); list.append(c);
   });
 }
 
@@ -960,10 +982,23 @@ $('#imp-file').addEventListener('change', async e=>{
   }catch(err){ toast(connected?'파일을 읽지 못했어요 (brewnote JSON인지 확인)':'먼저 깃허브에 연결하세요'); }
 });
 
+/* ---------- auto update: new index.html on GitHub → reload ---------- */
+const APP_VERSION='2026-12-02a';
+let lastCheck=0;
+async function checkUpdate(){
+  if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
+  try{
+    const r=await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+    const m=(await r.text()).match(/APP_VERSION='([^']+)'/);
+    if(m && m[1]!==APP_VERSION){ toast('새 버전으로 바꾸는 중…'); setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])),600); }
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ checkUpdate(); if(connected) connect(); } });
+
 /* ---------- boot ---------- */
 const cached=lsGet(CACHE_KEY);
 if(cached&&cached.store){ store=cached.store; sha=cached.sha||null; }
-resetForm(); applyStore(); fillCfgForm(); setStatus(); connect();
+resetForm(); applyStore(); fillCfgForm(); setStatus(); connect(); checkUpdate();
 </script>
 </body>
 </html>
