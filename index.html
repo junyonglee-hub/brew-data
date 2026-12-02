@@ -311,7 +311,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <label class="f">로스팅 날짜<input id="b-roastdate" type="date"></label>
         <label class="f full">처리 방식 (자유 입력)<input id="b-process" placeholder="e.g. 72h Anaerobic Natural, Lychee Infused — 아래 칩은 빠른 선택용"></label>
         <div class="chips full" id="process-chips"></div>
-        <label class="f">배전도<select id="b-level"><option value="">모름</option><option>Extra light</option><option>Light</option><option>Medium</option><option>Dark</option></select></label>
+        <label class="f">배전도<select id="b-level"><option value="">모름</option><option>Extra light</option><option>Light</option><option>Medium light</option><option>Medium</option><option>Medium dark</option><option>Dark</option></select></label>
         <label class="f">컵 노트 (로스터리 설명)<input id="b-cup" placeholder="예: 복숭아, 자스민, 꿀"></label>
       </div>
       <div class="row">
@@ -320,7 +320,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
       </div>
     </fieldset>
     <datalist id="country-list"><option value="Ethiopia"><option value="Kenya"><option value="Colombia"><option value="Panama"><option value="Guatemala"><option value="Costa Rica"><option value="El Salvador"><option value="Honduras"><option value="Nicaragua"><option value="Brazil"><option value="Peru"><option value="Bolivia"><option value="Ecuador"><option value="Mexico"><option value="Rwanda"><option value="Burundi"><option value="Uganda"><option value="Tanzania"><option value="Indonesia"><option value="Yemen"><option value="China"><option value="Taiwan"></datalist>
-    <datalist id="variety-list"><option value="Heirloom"><option value="74110"><option value="74112"><option value="Gesha"><option value="Bourbon"><option value="Pink Bourbon"><option value="Red Bourbon"><option value="Typica"><option value="Caturra"><option value="Catuai"><option value="Pacamara"><option value="SL28"><option value="SL34"><option value="Sidra"><option value="Wush Wush"><option value="Castillo"><option value="Mokka"></datalist>
+    <datalist id="variety-list"><option value="Heirloom"><option value="74110"><option value="74112"><option value="74158"><option value="74165"><option value="Gesha"><option value="Bourbon"><option value="Pink Bourbon"><option value="Red Bourbon"><option value="Typica"><option value="Caturra"><option value="Catuai"><option value="Pacamara"><option value="SL28"><option value="SL34"><option value="Sidra"><option value="Wush Wush"><option value="Castillo"><option value="Mokka"></datalist>
     <div class="seg libseg" id="bean-seg"><button type="button" data-v="active" aria-selected="true">마시는 중</button><button type="button" data-v="done" aria-selected="false">다 마심</button></div>
     <div class="list" id="bean-lib"></div>
   </section>
@@ -584,7 +584,7 @@ function renderBeanInsights(list){
   const dims=[['나라','country'],['처리','process'],['배전도','roastLevel'],['품종','variety'],['로스터리','roaster']];
   const tbl=el('div','ins-rows');
   dims.forEach(([label,key])=>{
-    const g={}; rated.forEach(b=>{ const vals=(b[key]||'').split(/[,/]/).map(v=>v.trim()).filter(Boolean); vals.forEach(v=>{ (g[v]=g[v]||[]).push(b.rating); }); });
+    const g={}; rated.forEach(b=>{ const vals=[...new Set((b[key]||'').split(/[,/]/).map(v=>v.trim()).filter(Boolean))]; vals.forEach(v=>{ (g[v]=g[v]||[]).push(b.rating); }); });
     const rows=Object.entries(g).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1]||y[2]-x[2]);
     if(!rows.length) return;
     const line=el('div','ins-line'); line.append(el('span','lbl',label));
@@ -592,7 +592,7 @@ function renderBeanInsights(list){
     line.append(vals); tbl.append(line);
   });
   box.append(tbl);
-  const words={}; rated.filter(b=>b.rating>=4).forEach(b=>(b.cupNotes||'').split(/[,/·]/).map(w=>w.trim()).filter(Boolean).forEach(w=>words[w]=(words[w]||0)+1));
+  const words={}; rated.filter(b=>b.rating>=4).forEach(b=>[...new Set((b.cupNotes||'').split(/[,/·]/).map(w=>w.trim()).filter(Boolean))].forEach(w=>words[w]=(words[w]||0)+1));
   const top=Object.entries(words).sort((a,b)=>b[1]-a[1]).slice(0,8);
   if(top.length){ const line=el('div','ins-line'); line.append(el('span','lbl','좋아한 노트')); const t=el('div','tags'); top.forEach(([w,n])=>t.append(el('span','tag good',n>1?`${w} ×${n}`:w))); line.append(t); box.append(line); }
   box.append(el('div','hint','숫자는 평균 점수, 괄호는 원두 개수예요. 개수가 적은 항목은 참고만 하세요.'));
@@ -1161,7 +1161,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02e';
+const APP_VERSION='2026-12-02g';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
