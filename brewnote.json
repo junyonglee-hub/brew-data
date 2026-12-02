@@ -4,7 +4,7 @@
   {
    "ts": 1796189760000,
    "method": "brew",
-   "bean": "티티랩 언노트",
+   "bean": "아이덴티티 커피랩 에티오피아 시다마 부라 아게나 허니",
    "beanId": "mx5ihm0me0b73w",
    "beanInfo": {
     "roaster": "아이덴티티 커피랩",
@@ -80,6 +80,7 @@
       "레몬·시트러스"
      ],
      "sweet": [],
+     "bitter": [],
      "flavor": [
       "꽃(자스민)"
      ],
@@ -99,7 +100,7 @@
    },
    "notes": "",
    "nextTry": "1클릭 굵게",
-   "updatedAt": 1796191625535,
+   "updatedAt": 1796195119773,
    "id": "mx5pfksr8evb1z"
   }
  ],
