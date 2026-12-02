@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="추출 노트">
+<meta name="theme-color" content="#f4f5f3">
+<title>추출 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone-first single column, segmented tabs on top, form → notes → recipes; lab-notebook feel, numbers in mono */
+:root{
+  --bg:#f4f5f3; --surface:#ffffff; --sunk:#eceeea; --line:#d9ddd6;
+  --fg:#1d2320; --muted:#66706a; --accent:#1f6a5c; --accent-ink:#ffffff; --accent-soft:#dcebe6;
+  --acid:#c7902a; --sweet:#b5546e; --bitter:#5b4a3f; --aroma:#4c76a8; --danger:#b23a34;
+  --sans:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141816; --surface:#1c211f; --sunk:#232a27; --line:#323b37;
+  --fg:#e6ebe8; --muted:#94a19a; --accent:#5fbfa8; --accent-ink:#0d1513; --accent-soft:#1f3832;
+  --acid:#e0b04f; --sweet:#e07f99; --bitter:#bba293; --aroma:#86aee0; --danger:#ec6a63; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141816; --surface:#1c211f; --sunk:#232a27; --line:#323b37;
+  --fg:#e6ebe8; --muted:#94a19a; --accent:#5fbfa8; --accent-ink:#0d1513; --accent-soft:#1f3832;
+  --acid:#e0b04f; --sweet:#e07f99; --bitter:#bba293; --aroma:#86aee0; --danger:#ec6a63; color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 64px}
+header{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h1 small{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:400;margin-left:8px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sunk);border-radius:var(--r);padding:4px;gap:4px}
+.tabs button,.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px 0;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:var(--r);padding:4px;gap:4px}
+section.panel{display:flex;flex-direction:column;gap:14px}
+fieldset{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+legend{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:0 6px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+input[type="number"],.mono{font-family:var(--mono)}
+textarea{resize:vertical;min-height:64px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
+.check input{width:20px;height:20px}
+.readout{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.readout b{color:var(--fg);font-weight:500}
+.taste{display:grid;grid-template-columns:52px 1fr 28px;align-items:center;gap:10px;font-size:14px}
+.taste output{font-family:var(--mono);text-align:right}
+input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.order{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:30px;font-size:14px}
+.order .step{background:var(--sunk);border-radius:6px;padding:3px 9px}
+.order .arrow{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:var(--r);padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px;font-weight:500}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1}
+.editing{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accent-soft);border-radius:var(--r);padding:8px 12px;font-size:13px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:1;min-width:140px}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .bean{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.card .date{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.badge{font-size:11px;font-weight:600;letter-spacing:.04em;border-radius:5px;padding:2px 7px;background:var(--sunk);color:var(--muted)}
+.badge.esp{background:var(--accent-soft);color:var(--accent)}
+.stats{font-family:var(--mono);font-size:13px;color:var(--fg);display:flex;flex-wrap:wrap;gap:4px 12px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bar{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.bar i b{display:block;height:100%}
+.note{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.score{font-family:var(--mono);font-size:13px;font-weight:500}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.status{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:20}
+.sub{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.subhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;font-size:14px}
+.seg3{grid-template-columns:repeat(3,1fr)}
+.seg3 button.has::after{content:" •";color:var(--accent)}
+.desc-groups{display:flex;flex-direction:column;gap:10px}
+.dg-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.chip.off[aria-pressed="true"]{background:color-mix(in srgb,var(--danger) 14%,transparent);border-color:var(--danger)}
+.gear-item{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.gear-item .name{font-weight:500;overflow-wrap:anywhere;min-width:0}
+.gear-item .meta{font-size:12px;color:var(--muted)}
+.gear-list{display:flex;flex-direction:column;gap:6px}
+.gear-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.gear-add.g3{grid-template-columns:1fr 90px 110px auto}
+@media (max-width:420px){.gear-add.g3{grid-template-columns:1fr 1fr}.gear-add.g3 .btn{grid-column:1/-1}}
+.seg5{grid-template-columns:repeat(5,1fr)}
+.seg5 button{font-size:12px;padding:9px 2px}
+.sip-steps{display:flex;flex-direction:column;gap:6px}
+.step-row{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.step-row.active{border-color:var(--accent)}
+.step-row .lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.step-row .tags{min-width:0}
+.step-row .none{font-size:13px;color:var(--muted)}
+.picker{background:var(--sunk);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.picker .chip{background:var(--surface)}
+.picker .chip[aria-pressed="true"]{background:var(--accent-soft)}
+.picker-foot{display:flex;justify-content:flex-end}
+.like output{font-weight:600}
+.stage-line{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start}
+.stage-line .lbl{font-size:12px;color:var(--muted)}
+.minibars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border-radius:5px;padding:2px 8px;background:var(--sunk)}
+.tag.off{color:var(--danger)}
+.sipline .step b{font-weight:600;color:var(--muted)}
+.sipline{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+@media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}.bars{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){.tabs button,.seg button,.chip{transition:background .15s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>추출 노트<small id="who"></small></h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="log" id="tab-log">기록하기</button>
+      <button role="tab" aria-selected="false" data-tab="notes" id="tab-notes">노트</button>
+      <button role="tab" aria-selected="false" data-tab="recipes" id="tab-recipes">레시피</button>
+      <button role="tab" aria-selected="false" data-tab="gear" id="tab-gear">장비</button>
+    </div>
+    <div class="status" id="status">저장소에 연결하는 중…</div>
+  </header>
+
+  <!-- 기록하기 -->
+  <section class="panel" id="p-log">
+    <div class="editing" id="editing" hidden><span id="editing-text">기록 수정 중</span><button class="btn ghost small" id="cancel-edit" type="button">취소</button></div>
+    <div class="seg" role="tablist" aria-label="추출 방식">
+      <button type="button" aria-selected="true" data-method="brew" id="m-brew">브루잉</button>
+      <button type="button" aria-selected="false" data-method="espresso" id="m-esp">에스프레소</button>
+    </div>
+
+    <fieldset>
+      <legend>기본</legend>
+      <div class="grid">
+        <label class="f full">원두 이름<input id="f-bean" list="bean-list" placeholder="예: 에티오피아 구지 내추럴"></label>
+        <datalist id="bean-list"></datalist>
+        <label class="f">날짜·시간<input id="f-date" type="datetime-local"></label>
+        <label class="f">물 온도 (°C)<input id="f-temp" type="number" inputmode="decimal" step="0.5" placeholder="94"></label>
+        <label class="f">그라인더<select id="f-grinder"></select></label>
+        <label class="f"><span id="grind-label">분쇄도 (클릭)</span><input id="f-grind" inputmode="decimal" class="mono" placeholder="22"></label>
+        <label class="f">원두 (g)<input id="f-dose" type="number" inputmode="decimal" step="0.1" placeholder="20"></label>
+        <div class="f readout full" id="ratio-out">비율 <b>–</b></div>
+      </div>
+    </fieldset>
+
+    <fieldset id="fs-brew">
+      <legend>브루잉</legend>
+      <div class="grid">
+        <label class="f full">레시피 (선택)<select id="f-recipe"><option value="">선택 안 함</option></select></label>
+        <label class="f">드리퍼<select id="f-dripper"></select></label>
+        <label class="f">필터<select id="f-filter"></select></label>
+        <label class="f">물 (g)<input id="f-water" type="number" inputmode="decimal" placeholder="320"></label>
+        <label class="f">총 추출 시간<input id="f-btime" class="mono" inputmode="numeric" placeholder="2:30"></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="fs-esp" hidden>
+      <legend>에스프레소</legend>
+      <div class="grid">
+        <label class="check"><input id="f-rdt" type="checkbox"> RDT</label>
+        <label class="check"><input id="f-wdt" type="checkbox"> WDT</label>
+        <label class="f">WDT 횟수<input id="f-wdtn" type="number" inputmode="numeric" placeholder="10"></label>
+        <label class="f">디스트리뷰터 회전수<input id="f-dist" type="number" inputmode="numeric" placeholder="3"></label>
+        <label class="f">탬핑 횟수<input id="f-tamp" type="number" inputmode="numeric" placeholder="1"></label>
+        <label class="f">프리인퓨전 (초)<input id="f-pi" type="number" inputmode="decimal" placeholder="8"></label>
+        <label class="f">추출 시간 (초)<input id="f-etime" type="number" inputmode="decimal" placeholder="28"></label>
+        <label class="f">추출량 (g)<input id="f-yield" type="number" inputmode="decimal" step="0.1" placeholder="45"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>맛</legend>
+
+      <div class="sub">
+        <div class="subhead"><span>한 모금 안에서</span><span class="hint" id="sip-hint">첫맛부터 여운까지 느껴진 맛</span></div>
+        <div class="seg seg3" id="stage-seg">
+          <button type="button" data-stage="hot" aria-selected="false">뜨거울 때</button>
+          <button type="button" data-stage="warm" aria-selected="true">따뜻할 때</button>
+          <button type="button" data-stage="cool" aria-selected="false">식었을 때</button>
+        </div>
+        <div id="sip-steps" class="sip-steps"></div>
+        <div class="grid">
+          <label class="f">여운이 남는 시간 (초)<input id="sip-finish" type="number" inputmode="numeric" placeholder="10"></label>
+          <label class="f">이 온도 메모<input id="s-memo" placeholder="예: 복숭아 향이 올라옴"></label>
+        </div>
+        <div class="row" style="justify-content:space-between" id="stage-foot">
+          <span class="hint" id="stage-state">아직 기록 안 함</span>
+          <button type="button" class="btn ghost small" id="stage-clear">이 온도 지우기</button>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="subhead"><span>농도</span><span class="hint">입에 닿는 진하기</span></div>
+        <div class="seg seg5" id="strength-seg"></div>
+      </div>
+
+      <div class="sub">
+        <div class="subhead"><span>전체적인 맛의 성격</span><span class="hint">컵 전체 인상</span></div>
+        <div id="desc-groups" class="desc-groups"></div>
+      </div>
+
+      <div class="sub" id="quality-box">
+        <div class="subhead"><span>전체 인상</span></div>
+        <div class="grid">
+          <label class="check"><input id="q-clean" type="checkbox"> 클린컵 (잡맛 없음)</label>
+          <label class="check"><input id="q-balance" type="checkbox"> 밸런스 좋음</label>
+        </div>
+      </div>
+
+      <div class="taste like"><span>선호도</span><input id="s-liking" type="range" min="1" max="9" value="5"><output id="so-liking">5</output></div>
+      <div class="hint" id="liking-label" style="margin-top:-6px">보통</div>
+      <label class="f">메모<textarea id="f-notes" placeholder="예: 식으니까 복숭아 향, 끝에 살짝 떫음"></textarea></label>
+    </fieldset>
+
+    <div class="row">
+      <button class="btn ghost" type="button" id="reset">새로 쓰기</button>
+      <button class="btn" type="button" id="save">기록 저장</button>
+    </div>
+  </section>
+
+  <!-- 노트 -->
+  <section class="panel" id="p-notes" hidden>
+    <div class="toolbar">
+      <div class="seg" style="flex:1;min-width:220px;grid-template-columns:repeat(3,1fr)" id="filter-seg">
+        <button type="button" aria-selected="true" data-f="all">전체</button>
+        <button type="button" aria-selected="false" data-f="brew">브루잉</button>
+        <button type="button" aria-selected="false" data-f="espresso">에스프레소</button>
+      </div>
+      <input id="search" placeholder="원두 이름으로 찾기">
+    </div>
+    <div class="list" id="notes-list"></div>
+  </section>
+
+  <!-- 레시피 -->
+  <section class="panel" id="p-recipes" hidden>
+    <fieldset>
+      <legend id="r-legend">새 레시피</legend>
+      <div class="grid">
+        <label class="f full">이름<input id="r-name" placeholder="예: 네오 레시피 (20g 변환)"></label>
+        <label class="f">드리퍼<select id="r-dripper"></select></label>
+        <label class="f">필터<select id="r-filter"></select></label>
+        <label class="f">원두 (g)<input id="r-dose" type="number" inputmode="decimal"></label>
+        <label class="f">물 (g)<input id="r-water" type="number" inputmode="decimal"></label>
+        <label class="f">물 온도 (°C)<input id="r-temp" type="number" inputmode="decimal" step="0.5"></label>
+        <label class="f">분쇄도<input id="r-grind" class="mono"></label>
+        <label class="f full">푸어 순서<textarea id="r-steps" placeholder="0:00 80g / 0:30 80g / 0:55 80g / 1:20 80g"></textarea></label>
+        <label class="f full">메모<textarea id="r-notes"></textarea></label>
+      </div>
+      <div class="row">
+        <button class="btn ghost" type="button" id="r-reset">비우기</button>
+        <button class="btn" type="button" id="r-save">레시피 저장</button>
+      </div>
+    </fieldset>
+    <div class="list" id="recipe-list"></div>
+  </section>
+
+  <!-- 장비 -->
+  <section class="panel" id="p-gear" hidden>
+    <fieldset>
+      <legend>깃허브 연결</legend>
+      <div class="grid">
+        <label class="f">깃허브 아이디<input id="gh-owner" autocapitalize="off" autocorrect="off" placeholder="your-id"></label>
+        <label class="f">데이터 저장소<input id="gh-repo" autocapitalize="off" autocorrect="off" placeholder="brew-data"></label>
+        <label class="f">브랜치<input id="gh-branch" autocapitalize="off" autocorrect="off" placeholder="main"></label>
+        <label class="f">접근 토큰<input id="gh-token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+      </div>
+      <div class="row">
+        <button class="btn ghost" type="button" id="gh-forget">이 기기에서 토큰 지우기</button>
+        <button class="btn" type="button" id="gh-save">연결</button>
+      </div>
+      <div class="hint" id="gh-state">토큰은 이 기기의 브라우저에만 저장돼요. 페이지 코드나 저장소에는 올라가지 않아요.</div>
+    </fieldset>
+    <fieldset>
+      <legend>백업</legend>
+      <div class="row">
+        <button class="btn ghost" type="button" id="exp-json">JSON 내보내기</button>
+        <button class="btn ghost" type="button" id="exp-csv">CSV 내보내기</button>
+      </div>
+      <label class="f">백업 JSON 불러오기 (같은 기록은 덮어쓰고, 새 기록은 추가)<input id="imp-file" type="file" accept="application/json,.json"></label>
+    </fieldset>
+    <fieldset>
+      <legend>그라인더</legend>
+      <div class="gear-list" id="g-grinders"></div>
+      <div class="gear-add g3">
+        <input id="g-grinder-name" placeholder="이름 (예: 코만단테)" aria-label="그라인더 이름">
+        <input id="g-grinder-unit" placeholder="단위" aria-label="분쇄도 단위 (예: 클릭)" value="클릭">
+        <select id="g-grinder-for" aria-label="주로 쓰는 추출"><option value="both">둘 다</option><option value="brew">브루잉</option><option value="espresso">에스프레소</option></select>
+        <button class="btn small" type="button" id="g-grinder-add">추가</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>드리퍼</legend>
+      <div class="gear-list" id="g-drippers"></div>
+      <div class="gear-add"><input id="g-dripper-name" placeholder="예: 칼리타 웨이브 185" aria-label="드리퍼 이름"><button class="btn small" type="button" id="g-dripper-add">추가</button></div>
+    </fieldset>
+    <fieldset>
+      <legend>필터</legend>
+      <div class="gear-list" id="g-filters"></div>
+      <div class="gear-add"><input id="g-filter-name" placeholder="예: 카펙 아바카" aria-label="필터 이름"><button class="btn small" type="button" id="g-filter-add">추가</button></div>
+    </fieldset>
+    <div class="hint">목록을 바꿔도 이미 저장한 기록과 레시피의 이름은 그대로 남아요.</div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const num = v => { if (v === '' || v == null) return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const TASTES = [['acid','신맛','--acid'],['sweet','단맛','--sweet'],['bitter','쓴맛','--bitter'],['aroma','향미','--aroma']];
+const ORDER_OPTS = ['신맛','단맛','쓴맛','향미','바디','떫음'];
+
+let db = null, uid = null, logsCol = null, recipesCol = null;
+let logs = [], recipes = [], method = 'brew', editingId = null, tasteOrder = [], editingRecipe = null, filter = 'all';
+let canWrite = true;
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,1800); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function toLocalInput(ms){ const d=new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDate(ms){ const d=new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function parseTime(s){ s=(s||'').trim(); if(!s) return null; if(s.includes(':')){ const [m,x]=s.split(':'); const v=Number(m)*60+Number(x); return Number.isFinite(v)?v:null; } const v=Number(s); return Number.isFinite(v)?v:null; }
+function fmtTime(sec){ if(sec==null) return ''; return `${Math.floor(sec/60)}:${pad(Math.round(sec%60))}`; }
+function ratio(a,b){ return (a&&b)? (b/a).toFixed(method==='espresso'?2:1) : null; }
+
+/* ---------- gear ---------- */
+const DEFAULT_GEAR = { grinders:[{name:'코만단테',unit:'클릭',for:'brew'},{name:'ITOP03',unit:'다이얼',for:'espresso'}],
+  drippers:['하리오 V60 02','오리가미'], filters:['하리오 V60 02','오리가미 원뿔','칼리타 웨이브 185'] };
+let gear = JSON.parse(JSON.stringify(DEFAULT_GEAR)); let rootRef = null;
+function defaultGrinder(m){ const g=gear.grinders.find(x=>x.for===m)||gear.grinders.find(x=>x.for==='both')||gear.grinders[0]; return g?g.name:''; }
+function fillSelect(sel, names){ const s=$(sel); const cur=s.value; s.textContent='';
+  names.forEach(n=>{ const o=el('option',null,n); o.value=n; s.append(o); });
+  if(!names.length){ const o=el('option',null,'장비 탭에서 추가하세요'); o.value=''; s.append(o); }
+  if(cur) setSel(sel,cur); }
+function setSel(sel, v){ const s=$(sel); if(v && ![...s.options].some(o=>o.value===v)){ const o=el('option',null,v+' (목록에 없음)'); o.value=v; o.dataset.temp='1'; s.append(o); } s.value=v; }
+function renderGearSelects(){
+  fillSelect('#f-grinder', gear.grinders.map(g=>g.name));
+  fillSelect('#f-dripper', gear.drippers); fillSelect('#f-filter', gear.filters);
+  fillSelect('#r-dripper', gear.drippers); fillSelect('#r-filter', gear.filters);
+  updateGrindLabel();
+}
+const FOR_LABEL={both:'둘 다',brew:'브루잉',espresso:'에스프레소'};
+function gearRow(name, meta, onDel, onUp){
+  const r=el('div','gear-item'); const l=el('div'); l.style.minWidth='0'; l.append(el('div','name',name)); if(meta) l.append(el('div','meta',meta)); r.append(l);
+  const act=el('div','row'); act.style.flexWrap='nowrap';
+  if(onUp){ const u=el('button','btn ghost small','위로'); u.type='button'; u.onclick=onUp; act.append(u); }
+  const d=el('button','btn ghost small danger','삭제'); d.type='button';
+  d.onclick=()=>{ if(d.dataset.armed!=='1'){ d.dataset.armed='1'; d.textContent='한 번 더'; setTimeout(()=>{d.dataset.armed='';d.textContent='삭제';},3000); return; } onDel(); };
+  act.append(d); r.append(act); return r;
+}
+function renderGear(){
+  const gl=$('#g-grinders'); gl.textContent='';
+  gear.grinders.forEach((g,i)=>gl.append(gearRow(g.name, `단위: ${g.unit||'숫자'} · ${FOR_LABEL[g.for]||'둘 다'}`, ()=>{ gear.grinders.splice(i,1); saveGear(); }, i?()=>{ gear.grinders.splice(i-1,0,gear.grinders.splice(i,1)[0]); saveGear(); }:null)));
+  [['drippers','#g-drippers'],['filters','#g-filters']].forEach(([k,id])=>{ const box=$(id); box.textContent='';
+    gear[k].forEach((n,i)=>box.append(gearRow(n,'',()=>{ gear[k].splice(i,1); saveGear(); }, i?()=>{ gear[k].splice(i-1,0,gear[k].splice(i,1)[0]); saveGear(); }:null))); });
+  ['#g-grinders','#g-drippers','#g-filters'].forEach(id=>{ if(!$(id).childElementCount) $(id).append(el('div','hint','아직 없음')); });
+}
+let gearSaving=Promise.resolve();
+function saveGear(){ renderGear(); renderGearSelects();
+  if(!rootRef){ toast('저장소에 연결되지 않았어요'); return; }
+  const snapshot=JSON.parse(JSON.stringify(gear));
+  gearSaving=gearSaving.then(()=>rootRef.set({gear:snapshot, updatedAt:Date.now()})).then(()=>toast('장비 목록을 저장했어요')).catch(()=>toast('저장하지 못했어요'));
+}
+function addSimple(k, inputId){ const v=$(inputId).value.trim(); if(!v) return; if(gear[k].includes(v)){ toast('이미 있어요'); return; } gear[k].push(v); $(inputId).value=''; saveGear(); }
+$('#g-dripper-add').addEventListener('click',()=>addSimple('drippers','#g-dripper-name'));
+$('#g-filter-add').addEventListener('click',()=>addSimple('filters','#g-filter-name'));
+$('#g-grinder-add').addEventListener('click',()=>{ const n=$('#g-grinder-name').value.trim(); if(!n) return;
+  if(gear.grinders.some(g=>g.name===n)){ toast('이미 있어요'); return; }
+  gear.grinders.push({name:n, unit:$('#g-grinder-unit').value.trim()||'숫자', for:$('#g-grinder-for').value}); $('#g-grinder-name').value=''; saveGear(); });
+[['#g-dripper-name','#g-dripper-add'],['#g-filter-name','#g-filter-add'],['#g-grinder-name','#g-grinder-add']].forEach(([i,b])=>$(i).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $(b).click(); } }));
+renderGear(); renderGearSelects();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function showTab(t){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===t)));
+  $('#p-log').hidden = t!=='log'; $('#p-notes').hidden = t!=='notes'; $('#p-recipes').hidden = t!=='recipes'; $('#p-gear').hidden = t!=='gear';
+  window.scrollTo(0,0);
+}
+
+/* ---------- method ---------- */
+document.querySelectorAll('[data-method]').forEach(b=>b.addEventListener('click',()=>setMethod(b.dataset.method,true)));
+function setMethod(m, switchGrinder){
+  method = m;
+  document.querySelectorAll('[data-method]').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.method===m)));
+  $('#fs-brew').hidden = m!=='brew'; $('#fs-esp').hidden = m!=='espresso';
+  if (switchGrinder && !editingId){ const g=defaultGrinder(m); if(g) $('#f-grinder').value=g; }
+  updateGrindLabel(); updateRatio();
+}
+function updateGrindLabel(){ const g=gear.grinders.find(x=>x.name===$('#f-grinder').value); $('#grind-label').textContent = `분쇄도 (${(g&&g.unit)||'숫자'})`; }
+$('#f-grinder').addEventListener('change', updateGrindLabel);
+function updateRatio(){
+  const dose=num($('#f-dose').value);
+  const out = method==='espresso' ? num($('#f-yield').value) : num($('#f-water').value);
+  const r = ratio(dose,out);
+  const o = $('#ratio-out'); o.textContent='비율 '; const b=el('b',null, r?`1 : ${r}`:'–'); o.append(b);
+  if (method==='espresso') o.append(el('span',null,'  (추출량 ÷ 원두)')); else o.append(el('span',null,'  (물 ÷ 원두)'));
+}
+['#f-dose','#f-water','#f-yield'].forEach(s=>$(s).addEventListener('input',updateRatio));
+
+/* ---------- taste ---------- */
+/* taste v3: per temperature, a sip timeline whose steps take descriptors; strength; overall descriptors; liking */
+const STAGES = [['hot','뜨거울 때'],['warm','따뜻할 때'],['cool','식었을 때']];
+const BASIC = ['basic','기본 맛',['신맛','단맛','쓴맛','감칠맛','짠맛'],false];
+const DESC = [
+  ['acid','신맛의 성격',['레몬·시트러스','자몽','사과·청포도','베리 산미','와인 같은','시큼함(덜 추출)','날카로움'],false],
+  ['sweet','단맛의 성격',['꿀','캐러멜','흑설탕','메이플','과일 단맛','초콜릿 단맛'],false],
+  ['flavor','향미',['베리','핵과(복숭아·자두)','열대과일','건과일','꽃(자스민)','홍차','허브','초콜릿','견과','향신료','바닐라','고소한 곡물'],false],
+  ['body','질감',['물 같은','홍차 같은','실키','시럽 같은','크리미','묵직함'],false],
+  ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함','짠맛'],true]
+];
+const OFF_WORDS = new Set(DESC[4][2]);
+const SIP = ['첫맛','중간','끝맛','여운'];
+const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
+const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
+function blankStage(){ return { sip:[[],[],[],[]], finishSec:null, memo:'' }; }
+function stageEmpty(s){ return !s || (s.sip.every(a=>!a.length) && s.finishSec==null && !s.memo); }
+function blankTaste(){ return { v:3, mode:'detail', stage:'warm', stages:{hot:null,warm:null,cool:null}, strength:null, desc:{acid:[],sweet:[],flavor:[],body:[],off:[]}, clean:false, balance:false, liking:5 }; }
+let T = blankTaste();
+let activeStep = null;
+function curStage(create){ if(!T.stages[T.stage] && create) T.stages[T.stage]=blankStage(); return T.stages[T.stage]; }
+
+document.querySelectorAll('[data-tmode]').forEach(b=>b.addEventListener('click',()=>{ T.mode=b.dataset.tmode; if(T.mode==='quick') T.stage='warm'; activeStep=null; renderTaste(); }));
+document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{ T.stage=b.dataset.stage; activeStep=null; renderStage(); }));
+$('#sip-finish').addEventListener('input',e=>{ curStage(true).finishSec=num(e.target.value); renderStageMeta(); });
+$('#s-memo').addEventListener('input',e=>{ curStage(true).memo=e.target.value; renderStageMeta(); });
+$('#stage-clear').addEventListener('click',()=>{ T.stages[T.stage]=null; activeStep=null; renderStage(); });
+
+STRENGTH.forEach((label,i)=>{ const b=el('button',null,label); b.type='button'; b.dataset.str=String(i+1);
+  b.addEventListener('click',()=>{ T.strength = T.strength===i+1 ? null : i+1; renderStrength(); }); $('#strength-seg').append(b); });
+function renderStrength(){ document.querySelectorAll('#strength-seg button').forEach(b=>b.setAttribute('aria-selected',String(Number(b.dataset.str)===T.strength))); }
+
+function chipGroup(groups, isOn, onToggle){
+  const wrap=el('div','desc-groups');
+  groups.forEach(([key,label,words,isOff])=>{
+    const g=el('div'); g.append(el('div','dg-label',label)); const chips=el('div','chips');
+    words.forEach(w=>{ const c=el('button','chip'+(isOff?' off':''),w); c.type='button'; c.setAttribute('aria-pressed',String(isOn(key,w)));
+      c.addEventListener('click',()=>{ onToggle(key,w); c.setAttribute('aria-pressed',String(isOn(key,w))); }); chips.append(c); });
+    g.append(chips); wrap.append(g);
+  });
+  return wrap;
+}
+/* overall descriptors */
+$('#desc-groups').replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'}));
+
+function renderSteps(){
+  const box=$('#sip-steps'); box.textContent='';
+  const st=curStage(false);
+  SIP.forEach((label,i)=>{
+    const words = st ? st.sip[i] : [];
+    const row=el('div','step-row'+(activeStep===i?' active':''));
+    row.append(el('span','lbl',label));
+    const tags=el('div','tags');
+    if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—'));
+    row.append(tags);
+    const b=el('button','btn ghost small',activeStep===i?'닫기':'고르기'); b.type='button';
+    b.addEventListener('click',()=>{ activeStep = activeStep===i ? null : i; renderSteps(); });
+    row.append(b); box.append(row);
+    if(activeStep===i){
+      const p=el('div','picker');
+      p.append(chipGroup([BASIC,...DESC],(k,w)=>{ const s=curStage(false); return !!s && s.sip[i].includes(w); },
+        (k,w)=>{ const s=curStage(true); const a=s.sip[i]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(i); renderStageMeta(); }));
+      const foot=el('div','picker-foot'); const next=el('button','btn small', i<3?`다음: ${SIP[i+1]}`:'완료'); next.type='button';
+      next.addEventListener('click',()=>{ activeStep = i<3 ? i+1 : null; renderSteps(); }); foot.append(next); p.append(foot);
+      box.append(p);
+    }
+  });
+}
+function updateStepTags(i){
+  const row=$('#sip-steps').querySelectorAll('.step-row')[i]; if(!row) return;
+  const tags=row.querySelector('.tags'); tags.textContent=''; const s=curStage(false); const words=s?s.sip[i]:[];
+  if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—'));
+}
+function renderStageMeta(){
+  const st=curStage(false);
+  $('#stage-state').textContent = stageEmpty(st) ? '아직 기록 안 함' : '기록됨';
+  document.querySelectorAll('[data-stage]').forEach(b=>{ b.setAttribute('aria-selected',String(b.dataset.stage===T.stage)); b.classList.toggle('has',!stageEmpty(T.stages[b.dataset.stage])); });
+}
+function renderStage(){
+  const st=curStage(false);
+  $('#sip-finish').value = st&&st.finishSec!=null ? st.finishSec : '';
+  $('#s-memo').value = st ? st.memo : '';
+  renderSteps(); renderStageMeta();
+}
+$('#q-clean').addEventListener('change',e=>T.clean=e.target.checked);
+$('#q-balance').addEventListener('change',e=>T.balance=e.target.checked);
+$('#s-liking').addEventListener('input',e=>{ T.liking=+e.target.value; $('#so-liking').textContent=T.liking; $('#liking-label').textContent=LIKING[T.liking]; });
+
+function renderTaste(){
+  T.mode='detail'; const detail=true;
+  document.querySelectorAll('[data-tmode]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tmode===T.mode)));
+  $('#stage-seg').hidden=!detail; $('#quality-box').hidden=!detail;
+  $('#sip-hint').textContent = detail ? '온도마다 첫맛부터 여운까지' : '첫맛부터 여운까지 느껴진 맛';
+  renderStage(); renderStrength();
+  const dg=$('#desc-groups'); dg.replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'}));
+  $('#q-clean').checked=T.clean; $('#q-balance').checked=T.balance;
+  $('#s-liking').value=T.liking; $('#so-liking').textContent=T.liking; $('#liking-label').textContent=LIKING[T.liking];
+}
+function tasteForSave(){
+  const c=JSON.parse(JSON.stringify(T)); delete c.stage;
+  STAGES.forEach(([k])=>{ if(stageEmpty(c.stages[k])) c.stages[k]=null; });
+  if(c.mode==='quick'){ c.stages={hot:null,warm:c.stages.warm,cool:null}; c.clean=false; c.balance=false; }
+  return c;
+}
+function normalizeT(src){
+  const b=blankTaste(); const s=JSON.parse(JSON.stringify(src||{}));
+  const t={...b, mode:'detail', strength:s.strength??null, clean:!!s.clean, balance:!!s.balance, liking:s.liking||5, desc:{...b.desc,...(s.desc||{})}};
+  STAGES.forEach(([k])=>{ const o=s.stages&&s.stages[k]; if(!o) return; const ns=blankStage();
+    if(Array.isArray(o.sip)) ns.sip=[0,1,2,3].map(i=>Array.isArray(o.sip[i])?o.sip[i]:[]);
+    ns.finishSec=o.finishSec??null; ns.memo=o.memo||''; t.stages[k]=stageEmpty(ns)?null:ns; });
+  if(t.mode==='quick' && (t.stages.hot||t.stages.cool)) t.mode='detail';
+  return t;
+}
+
+/* ---------- recipe apply ---------- */
+$('#f-recipe').addEventListener('change',()=>{
+  const r = recipes.find(x=>x.id===$('#f-recipe').value); if(!r) return;
+  if(r.dripper) setSel('#f-dripper',r.dripper);
+  if(r.filter) setSel('#f-filter',r.filter);
+  if(r.dose!=null) $('#f-dose').value=r.dose;
+  if(r.water!=null) $('#f-water').value=r.water;
+  if(r.temp!=null) $('#f-temp').value=r.temp;
+  if(r.grind) $('#f-grind').value=r.grind;
+  updateRatio(); toast('레시피 값을 채웠어요');
+});
+
+/* ---------- form ---------- */
+function resetForm(){
+  editingId=null; $('#editing').hidden=true;
+  ['#f-bean','#f-temp','#f-grind','#f-dose','#f-water','#f-btime','#f-wdtn','#f-dist','#f-tamp','#f-pi','#f-etime','#f-yield','#f-notes'].forEach(s=>$(s).value='');
+  $('#f-rdt').checked=false; $('#f-wdt').checked=false; $('#f-recipe').value='';
+  const keepMode=T.mode; T=blankTaste(); T.mode=keepMode; renderTaste();
+  $('#f-date').value=toLocalInput(Date.now());
+  setMethod(method,true); $('#save').textContent='기록 저장';
+}
+$('#reset').addEventListener('click',resetForm);
+$('#cancel-edit').addEventListener('click',resetForm);
+
+function readForm(){
+  const ts = $('#f-date').value ? new Date($('#f-date').value).getTime() : Date.now();
+  const recipeId=$('#f-recipe').value; const rec=recipes.find(x=>x.id===recipeId);
+  return {
+    ts, method, bean: $('#f-bean').value.trim(), grinder: $('#f-grinder').value, grind: $('#f-grind').value.trim(),
+    temp: num($('#f-temp').value), dose: num($('#f-dose').value),
+    brew: method==='brew' ? { dripper:$('#f-dripper').value, filter:$('#f-filter').value, recipeId: recipeId||null, recipeName: rec?rec.name:null,
+      water:num($('#f-water').value), timeSec: parseTime($('#f-btime').value) } : null,
+    esp: method==='espresso' ? { rdt:$('#f-rdt').checked, wdt:$('#f-wdt').checked, wdtCount:num($('#f-wdtn').value), distRot:num($('#f-dist').value),
+      tamp:num($('#f-tamp').value), piSec:num($('#f-pi').value), timeSec:num($('#f-etime').value), yield:num($('#f-yield').value) } : null,
+    t2: tasteForSave(), notes: $('#f-notes').value.trim(), updatedAt: Date.now()
+  };
+}
+function loadIntoForm(x, asCopy){
+  method = x.method || 'brew'; setMethod(method,false);
+  $('#f-bean').value=x.bean||''; setSel('#f-grinder',x.grinder||defaultGrinder(x.method)); updateGrindLabel();
+  $('#f-grind').value=x.grind||''; $('#f-temp').value=x.temp??''; $('#f-dose').value=x.dose??'';
+  const b=x.brew||{}, e=x.esp||{};
+  setSel('#f-dripper',b.dripper||gear.drippers[0]||''); setSel('#f-filter',b.filter||gear.filters[0]||'');
+  $('#f-recipe').value = (b.recipeId && recipes.some(r=>r.id===b.recipeId)) ? b.recipeId : '';
+  $('#f-water').value=b.water??''; $('#f-btime').value=fmtTime(b.timeSec);
+  $('#f-rdt').checked=!!e.rdt; $('#f-wdt').checked=!!e.wdt; $('#f-wdtn').value=e.wdtCount??''; $('#f-dist').value=e.distRot??'';
+  $('#f-tamp').value=e.tamp??''; $('#f-pi').value=e.piSec??''; $('#f-etime').value=e.timeSec??''; $('#f-yield').value=e.yield??'';
+  if(!asCopy && x.t2){ T=normalizeT(x.t2); } else { const m=T.mode; T=blankTaste(); T.mode=m; }
+  activeStep=null;
+  renderTaste();
+  $('#f-notes').value = asCopy?'':(x.notes||'');
+  $('#f-date').value = toLocalInput(asCopy?Date.now():x.ts);
+  editingId = asCopy?null:x.id;
+  $('#editing').hidden = asCopy; $('#editing-text').textContent = `${fmtDate(x.ts)} 기록 수정 중`;
+  $('#save').textContent = asCopy?'기록 저장':'수정 저장';
+  updateRatio(); showTab('log');
+  if(asCopy) toast('같은 조건을 불러왔어요');
+}
+
+let saving=false;
+$('#save').addEventListener('click', async ()=>{
+  if(!logsCol){ toast('저장소에 연결되지 않았어요'); return; }
+  if(saving) return;
+  const data=readForm();
+  if(!data.bean){ toast('원두 이름을 적어 주세요'); $('#f-bean').focus(); return; }
+  saving=true; $('#save').disabled=true;
+  try{
+    if(editingId) await logsCol.doc(editingId).set(data); else await logsCol.add(data);
+    toast(editingId?'수정했어요':'저장했어요');
+    const keep=method; resetForm(); setMethod(keep,true);
+  }catch(err){ toast(!connected?'먼저 장비 탭에서 깃허브에 연결하세요':(err&&err.status===401)?'토큰이 만료됐어요. 장비 탭에서 다시 연결하세요':'저장하지 못했어요. 인터넷 연결을 확인해 주세요'); }
+  finally{ saving=false; $('#save').disabled=false; }
+});
+
+/* ---------- notes list ---------- */
+document.querySelectorAll('#filter-seg button').forEach(b=>b.addEventListener('click',()=>{ filter=b.dataset.f;
+  document.querySelectorAll('#filter-seg button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); renderNotes(); }));
+$('#search').addEventListener('input',renderNotes);
+
+function statsFor(x){
+  const s=[]; const add=(label,val)=>{ if(val==null||val==='') return; const w=el('div'); w.append(el('span',null,label+' '), document.createTextNode(val)); s.push(w); };
+  if(x.method==='espresso'){
+    const e=x.esp||{};
+    add('', (x.dose!=null&&e.yield!=null)?`${x.dose}g → ${e.yield}g`:null);
+    add('비율', (x.dose&&e.yield)?`1:${(e.yield/x.dose).toFixed(2)}`:null);
+    add('시간', e.timeSec!=null?`${e.timeSec}s`:null);
+    add('PI', e.piSec!=null?`${e.piSec}s`:null);
+  } else {
+    const b=x.brew||{};
+    add('', (x.dose!=null&&b.water!=null)?`${x.dose}g → ${b.water}g`:null);
+    add('비율', (x.dose&&b.water)?`1:${(b.water/x.dose).toFixed(1)}`:null);
+    add('시간', b.timeSec!=null?fmtTime(b.timeSec):null);
+  }
+  add('', x.temp!=null?`${x.temp}°C`:null);
+  add(x.grinder||'', x.grind||null);
+  return s;
+}
+function detailFor(x){
+  if(x.method==='espresso'){
+    const e=x.esp||{}; const p=[];
+    p.push(e.rdt?'RDT':'RDT 없음'); p.push(e.wdt?`WDT${e.wdtCount!=null?' '+e.wdtCount+'회':''}`:'WDT 없음');
+    if(e.distRot!=null) p.push(`디스트리뷰터 ${e.distRot}회전`); if(e.tamp!=null) p.push(`탬핑 ${e.tamp}회`);
+    return p.join(' · ');
+  }
+  const b=x.brew||{}; return [b.dripper, b.filter&&('필터 '+b.filter), b.recipeName&&('레시피: '+b.recipeName)].filter(Boolean).join(' · ');
+}
+function bar(label, v, max, color){ const bw=el('div','bar'); bw.append(el('span',null,`${label} ${v}`)); const i=el('i'); const f=el('b'); f.style.width=Math.min(100,v/max*100)+'%'; f.style.background=`var(${color})`; i.append(f); bw.append(i); return bw; }
+function renderT2(c, raw){
+  const t=normalizeT(raw);
+  STAGES.forEach(([k,label])=>{ const st=t.stages[k]; if(!st) return;
+    const box=el('div','stage-line'); box.append(el('span','lbl',label));
+    const right=el('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='4px'; right.style.minWidth='0';
+    if(st.sip.some(a=>a.length)){ const sl=el('div','sipline'); let first=true;
+      st.sip.forEach((words,i)=>{ if(!words.length) return; if(!first) sl.append(el('span','arrow','→')); first=false;
+        const g=el('span','step'); g.append(el('b',null,SIP[i]+' ')); g.append(document.createTextNode(words.join(', '))); sl.append(g); });
+      right.append(sl); }
+    const extra=[st.finishSec!=null?`여운 ${st.finishSec}초`:null, st.memo||null].filter(Boolean).join(' · ');
+    if(extra) right.append(el('div','hint',extra));
+    box.append(right); c.append(box); });
+  const tags=el('div','tags');
+  if(t.strength) tags.append(el('span','tag','농도 '+STRENGTH[t.strength-1]));
+  DESC.forEach(([key,,,isOff])=>{ (t.desc[key]||[]).forEach(w=>tags.append(el('span','tag'+(isOff?' off':''),w))); });
+  if(t.clean) tags.append(el('span','tag','클린컵')); if(t.balance) tags.append(el('span','tag','밸런스'));
+  if(tags.childElementCount) c.append(tags);
+  if(raw && raw.liking) c.append(el('div','score',`선호도 ${t.liking}/9 · ${LIKING[t.liking]||''}`));
+}
+function renderLegacy(c, x){
+  const t=x.taste; const bars=el('div','bars'); TASTES.forEach(([k,l,col])=>bars.append(bar(l,t[k]||0,5,col))); c.append(bars);
+  if(x.order&&x.order.length){ const o=el('div','order'); x.order.forEach((n,i)=>{ if(i) o.append(el('span','arrow','→')); o.append(el('span','step',n)); }); c.append(o); }
+  if(t.overall) c.append(el('div','score',`총점 ${t.overall}/10`));
+}
+function renderNotes(){
+  const list=$('#notes-list'); list.textContent='';
+  const q=$('#search').value.trim().toLowerCase();
+  const rows=logs.filter(x=>(filter==='all'||x.method===filter)&&(!q||(x.bean||'').toLowerCase().includes(q)));
+  if(!rows.length){
+    const e=el('div','empty'); e.append(el('div',null, logs.length?'조건에 맞는 기록이 없어요':'아직 기록이 없어요. 첫 추출을 기록하면 여기에 쌓여요.'));
+    if(!logs.length){ const b=el('button','btn small','첫 기록 쓰기'); b.type='button'; b.addEventListener('click',()=>showTab('log')); e.append(b); }
+    list.append(e); return;
+  }
+  rows.forEach(x=>{
+    const c=el('article','card');
+    const top=el('div','top'); const left=el('div','row');
+    left.append(el('span','badge'+(x.method==='espresso'?' esp':''), x.method==='espresso'?'에스프레소':'브루잉'), el('span','bean',x.bean||'(이름 없음)'));
+    top.append(left, el('span','date',fmtDate(x.ts))); c.append(top);
+    const st=el('div','stats'); statsFor(x).forEach(n=>st.append(n)); c.append(st);
+    const d=detailFor(x); if(d) c.append(el('div','hint',d));
+    if(x.t2) renderT2(c, x.t2); else if(x.taste) renderLegacy(c, x);
+    if(x.notes) c.append(el('div','note',x.notes));
+    const act=el('div','row');
+    const bEdit=el('button','btn ghost small','수정'); bEdit.type='button'; bEdit.onclick=()=>loadIntoForm(x,false);
+    const bCopy=el('button','btn ghost small','이 조건으로 다시'); bCopy.type='button'; bCopy.onclick=()=>loadIntoForm(x,true);
+    const bDel=el('button','btn ghost small danger','삭제'); bDel.type='button';
+    bDel.onclick=async()=>{ if(bDel.dataset.armed!=='1'){ bDel.dataset.armed='1'; bDel.textContent='한 번 더 누르면 삭제'; setTimeout(()=>{bDel.dataset.armed='';bDel.textContent='삭제';},3000); return; }
+      try{ await logsCol.doc(x.id).delete(); toast('삭제했어요'); if(editingId===x.id) resetForm(); }catch{ toast('삭제하지 못했어요'); } };
+    act.append(bEdit,bCopy,bDel); c.append(act);
+    list.append(c);
+  });
+}
+function renderBeans(){ const dl=$('#bean-list'); dl.textContent=''; [...new Set(logs.map(x=>x.bean).filter(Boolean))].forEach(b=>{ const o=el('option'); o.value=b; dl.append(o); }); }
+
+/* ---------- recipes ---------- */
+function renderRecipeSelect(){
+  const s=$('#f-recipe'); const cur=s.value; s.textContent=''; const o0=el('option',null,'선택 안 함'); o0.value=''; s.append(o0);
+  recipes.forEach(r=>{ const o=el('option',null,r.name); o.value=r.id; s.append(o); }); s.value=recipes.some(r=>r.id===cur)?cur:'';
+}
+function resetRecipeForm(){ editingRecipe=null; $('#r-legend').textContent='새 레시피'; ['#r-name','#r-dose','#r-water','#r-temp','#r-grind','#r-steps','#r-notes'].forEach(s=>$(s).value=''); $('#r-save').textContent='레시피 저장'; }
+$('#r-reset').addEventListener('click',resetRecipeForm);
+async function saveRecipe(data, id){ if(id) await recipesCol.doc(id).set(data); else await recipesCol.add(data); }
+$('#r-save').addEventListener('click', async ()=>{
+  if(!recipesCol){ toast('저장소에 연결되지 않았어요'); return; }
+  const data={ name:$('#r-name').value.trim(), dripper:$('#r-dripper').value, filter:$('#r-filter').value, dose:num($('#r-dose').value), water:num($('#r-water').value),
+    temp:num($('#r-temp').value), grind:$('#r-grind').value.trim(), steps:$('#r-steps').value.trim(), notes:$('#r-notes').value.trim(), updatedAt:Date.now() };
+  if(!data.name){ toast('레시피 이름을 적어 주세요'); return; }
+  $('#r-save').disabled=true;
+  try{ await saveRecipe(data, editingRecipe); toast('레시피를 저장했어요'); resetRecipeForm(); }catch{ toast('저장하지 못했어요'); } finally{ $('#r-save').disabled=false; }
+});
+const EXAMPLE_RECIPE = { name:'네오 레시피 (20g 변환)', dripper:'오리가미', filter:'오리가미 원뿔', dose:20, water:320, temp:93, grind:'20–22',
+  steps:'0:00 80g\n0:30 80g (누적 160)\n0:55 80g (누적 240)\n1:20 80g (누적 320)\n목표 종료 2:15–2:40', notes:'V60이면 22–24클릭. 향이 약하면 1클릭 곱게, 답답하면 1클릭 굵게.' };
+function renderRecipes(){
+  const list=$('#recipe-list'); list.textContent='';
+  if(!recipes.length){
+    const e=el('div','empty'); e.append(el('div',null,'저장한 레시피가 없어요. 위에서 만들거나, 예시 하나로 시작해 보세요.'));
+    const b=el('button','btn small','예시 레시피 추가 (하리오 네오 → 20g)'); b.type='button';
+    b.onclick=async()=>{ if(!recipesCol) return; b.disabled=true; try{ await saveRecipe({...EXAMPLE_RECIPE, updatedAt:Date.now()}); toast('예시 레시피를 넣었어요'); }catch{ toast('저장하지 못했어요'); b.disabled=false; } };
+    e.append(b); list.append(e); return;
+  }
+  recipes.forEach(r=>{
+    const c=el('article','card'); const top=el('div','top'); top.append(el('span','bean',r.name)); c.append(top);
+    const st=el('div','stats'); const bits=[ (r.dose!=null&&r.water!=null)?`${r.dose}g → ${r.water}g`:null, (r.dose&&r.water)?`1:${(r.water/r.dose).toFixed(1)}`:null, r.temp!=null?`${r.temp}°C`:null, r.grind?`분쇄 ${r.grind}`:null ].filter(Boolean);
+    bits.forEach(b=>st.append(el('div',null,b))); c.append(st);
+    c.append(el('div','hint',[r.dripper, r.filter&&('필터 '+r.filter)].filter(Boolean).join(' · ')));
+    if(r.steps) c.append(el('div','note mono',r.steps));
+    if(r.notes) c.append(el('div','note',r.notes));
+    const act=el('div','row');
+    const bUse=el('button','btn small','이 레시피로 기록'); bUse.type='button'; bUse.onclick=()=>{ resetForm(); setMethod('brew',true); $('#f-recipe').value=r.id; $('#f-recipe').dispatchEvent(new Event('change')); showTab('log'); };
+    const bEdit=el('button','btn ghost small','수정'); bEdit.type='button';
+    bEdit.onclick=()=>{ editingRecipe=r.id; $('#r-legend').textContent='레시피 수정'; $('#r-name').value=r.name||''; setSel('#r-dripper',r.dripper||gear.drippers[0]||''); setSel('#r-filter',r.filter||gear.filters[0]||'');
+      $('#r-dose').value=r.dose??''; $('#r-water').value=r.water??''; $('#r-temp').value=r.temp??''; $('#r-grind').value=r.grind||''; $('#r-steps').value=r.steps||''; $('#r-notes').value=r.notes||''; $('#r-save').textContent='수정 저장'; window.scrollTo(0,0); };
+    const bDel=el('button','btn ghost small danger','삭제'); bDel.type='button';
+    bDel.onclick=async()=>{ if(bDel.dataset.armed!=='1'){ bDel.dataset.armed='1'; bDel.textContent='한 번 더 누르면 삭제'; setTimeout(()=>{bDel.dataset.armed='';bDel.textContent='삭제';},3000); return; }
+      try{ await recipesCol.doc(r.id).delete(); toast('삭제했어요'); }catch{ toast('삭제하지 못했어요'); } };
+    act.append(bUse,bEdit,bDel); c.append(act); list.append(c);
+  });
+}
+
+/* ---------- storage: one JSON file in your private GitHub repo ---------- */
+const CFG_KEY='brewnote.gh', CACHE_KEY='brewnote.cache';
+const lsGet=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch{ return null; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
+let cfg = lsGet(CFG_KEY) || { owner:'', repo:'brew-data', branch:'main', path:'brewnote.json', token:'' };
+let store = { version:1, logs:[], recipes:[], gear:null }, sha = null, connected = false;
+
+function b64encode(str){ const bytes=new TextEncoder().encode(str); let bin=''; for(let i=0;i<bytes.length;i+=0x8000) bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000)); return btoa(bin); }
+function b64decode(b64){ const bin=atob(b64.replace(/\s/g,'')); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
+function ghHeaders(){ return { 'Authorization':'Bearer '+cfg.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' }; }
+const apiBase=()=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`;
+function ghError(res){ const e=new Error('github '+res.status); e.status=res.status; return e; }
+
+async function ghLoad(){
+  const res=await fetch(`${apiBase()}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`,{headers:ghHeaders(),cache:'no-store'});
+  if(res.status===404){ // repo reachable? distinguish missing file from missing repo
+    const r2=await fetch(apiBase(),{headers:ghHeaders()}); if(!r2.ok) throw ghError(r2);
+    return { data:{version:1,logs:[],recipes:[],gear:null}, sha:null };
+  }
+  if(!res.ok) throw ghError(res);
+  const j=await res.json(); let text;
+  if(j.content) text=b64decode(j.content);
+  else { const b=await fetch(`${apiBase()}/git/blobs/${j.sha}`,{headers:ghHeaders(),cache:'no-store'}); if(!b.ok) throw ghError(b); text=b64decode((await b.json()).content); }
+  const data=JSON.parse(text||'{}');
+  return { data:{ version:1, logs:Array.isArray(data.logs)?data.logs:[], recipes:Array.isArray(data.recipes)?data.recipes:[], gear:data.gear||null }, sha:j.sha };
+}
+async function ghPut(data, msg){
+  const body={ message:msg, content:b64encode(JSON.stringify(data,null,1)), branch:cfg.branch }; if(sha) body.sha=sha;
+  const res=await fetch(`${apiBase()}/contents/${cfg.path}`,{method:'PUT',headers:{...ghHeaders(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok) throw ghError(res);
+  const j=await res.json(); sha=j.content.sha;
+}
+function applyStore(){
+  logs=[...store.logs].sort((a,b)=>(b.ts||0)-(a.ts||0));
+  recipes=[...store.recipes].sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko'));
+  if(store.gear){ gear=JSON.parse(JSON.stringify(store.gear)); ['grinders','drippers','filters'].forEach(k=>{ if(!Array.isArray(gear[k])) gear[k]=[]; }); }
+  renderGear(); renderGearSelects(); renderNotes(); renderBeans(); renderRecipes(); renderRecipeSelect();
+  lsSet(CACHE_KEY,{store,sha});
+}
+let queue=Promise.resolve();
+function mutate(fn, msg){
+  const run=async()=>{
+    if(!connected) throw Object.assign(new Error('not connected'),{status:0});
+    const work=JSON.parse(JSON.stringify(store)); fn(work);
+    try{ await ghPut(work,msg); store=work; }
+    catch(e){ if(e.status===409||e.status===422){ const r=await ghLoad(); store=r.data; sha=r.sha; const w2=JSON.parse(JSON.stringify(store)); fn(w2); await ghPut(w2,msg); store=w2; } else throw e; }
+    applyStore(); setStatus();
+  };
+  const p=queue.then(run,run); queue=p.catch(()=>{}); return p;
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function makeCol(key){ return {
+  add:(data)=>{ const id=newId(); return mutate(s=>{ s[key].push({...data,id}); }, `${key==='logs'?'기록':'레시피'} 추가: ${data.bean||data.name||''}`); },
+  doc:(id)=>({ set:(data)=>mutate(s=>{ const i=s[key].findIndex(x=>x.id===id); const row={...data,id}; if(i>=0) s[key][i]=row; else s[key].push(row); }, `${key==='logs'?'기록':'레시피'} 수정: ${data.bean||data.name||''}`),
+              delete:()=>mutate(s=>{ s[key]=s[key].filter(x=>x.id!==id); }, `${key==='logs'?'기록':'레시피'} 삭제`) })
+}; }
+logsCol=makeCol('logs'); recipesCol=makeCol('recipes');
+rootRef={ set:({gear:g})=>mutate(s=>{ s.gear=g; }, '장비 목록 수정') };
+
+function setStatus(msg){
+  const st=$('#status');
+  if(msg){ st.textContent=msg; return; }
+  st.textContent = connected ? `기록 ${store.logs.length}개 · ${cfg.owner}/${cfg.repo}에 저장 중` : '깃허브에 연결되지 않았어요 · 장비 탭에서 연결하세요';
+}
+async function connect(){
+  if(!cfg.owner||!cfg.repo||!cfg.token){ connected=false; setStatus(); return; }
+  setStatus('깃허브에서 불러오는 중…');
+  try{ const r=await ghLoad(); store=r.data; sha=r.sha; connected=true; applyStore(); setStatus(); $('#gh-state').textContent='연결됨'; }
+  catch(e){ connected=false;
+    const why = e.status===401?'토큰이 틀렸거나 만료됐어요': e.status===403?'토큰 권한이 부족해요 (Contents 읽기·쓰기 필요)': e.status===404?'저장소를 찾지 못했어요 (아이디·저장소 이름·토큰 대상 확인)':'인터넷 연결을 확인해 주세요';
+    setStatus('연결 실패: '+why+(store.logs.length?' · 마지막으로 불러온 기록을 보여 줘요':'')); $('#gh-state').textContent='연결 실패: '+why; }
+}
+
+/* settings + backup UI */
+function fillCfgForm(){ $('#gh-owner').value=cfg.owner; $('#gh-repo').value=cfg.repo; $('#gh-branch').value=cfg.branch; $('#gh-token').value=cfg.token?'••••••••':''; }
+$('#gh-save').addEventListener('click',()=>{
+  cfg.owner=$('#gh-owner').value.trim(); cfg.repo=$('#gh-repo').value.trim()||'brew-data'; cfg.branch=$('#gh-branch').value.trim()||'main';
+  const t=$('#gh-token').value.trim(); if(t && !/^•+$/.test(t)) cfg.token=t;
+  lsSet(CFG_KEY,cfg); fillCfgForm(); connect();
+});
+$('#gh-forget').addEventListener('click',()=>{ cfg.token=''; lsSet(CFG_KEY,cfg); connected=false; fillCfgForm(); setStatus(); $('#gh-state').textContent='이 기기에서 토큰을 지웠어요'; });
+
+function saveFile(name, text, type){ const blob=new Blob([text],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
+const stamp=()=>{ const d=new Date(); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; };
+$('#exp-json').addEventListener('click',()=>saveFile(`brewnote-${stamp()}.json`, JSON.stringify(store,null,1), 'application/json'));
+function csvCell(v){ if(v==null) return ''; const s=String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+$('#exp-csv').addEventListener('click',()=>{
+  const head=['날짜','방식','원두','그라인더','분쇄도','물온도','원두g','물g','추출량g','비율','시간(초)','드리퍼','필터','레시피','RDT','WDT','WDT횟수','디스트리뷰터','탬핑','프리인퓨전(초)','농도','선호도','클린컵','밸런스','맛의성격','뜨거울때','따뜻할때','식었을때','메모'];
+  const rows=[head];
+  logs.forEach(x=>{ const b=x.brew||{}, e=x.esp||{}; const t=x.t2?normalizeT(x.t2):null;
+    const out = x.method==='espresso'? e.yield : b.water;
+    const stageStr=k=>{ const s=t&&t.stages[k]; if(!s) return ''; return SIP.map((l,i)=>s.sip[i].length?`${l}:${s.sip[i].join('/')}`:'').filter(Boolean).join(' > ')+(s.finishSec!=null?` (여운 ${s.finishSec}s)`:'')+(s.memo?` - ${s.memo}`:''); };
+    rows.push([ new Date(x.ts).toISOString().slice(0,16).replace('T',' '), x.method==='espresso'?'에스프레소':'브루잉', x.bean, x.grinder, x.grind, x.temp, x.dose,
+      b.water??'', e.yield??'', (x.dose&&out)?(out/x.dose).toFixed(2):'', x.method==='espresso'?e.timeSec:b.timeSec, b.dripper||'', b.filter||'', b.recipeName||'',
+      x.method==='espresso'?(e.rdt?'Y':'N'):'', x.method==='espresso'?(e.wdt?'Y':'N'):'', e.wdtCount??'', e.distRot??'', e.tamp??'', e.piSec??'',
+      t&&t.strength?STRENGTH[t.strength-1]:'', t?t.liking:'', t&&t.clean?'Y':'', t&&t.balance?'Y':'',
+      t?Object.values(t.desc).flat().join('/'):'', stageStr('hot'), stageStr('warm'), stageStr('cool'), x.notes||'' ]); });
+  saveFile(`brewnote-${stamp()}.csv`, '﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
+});
+$('#imp-file').addEventListener('change', async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const d=JSON.parse(await f.text());
+    const inLogs=Array.isArray(d.logs)?d.logs:[], inRec=Array.isArray(d.recipes)?d.recipes:[];
+    await mutate(s=>{ const mergeIn=(arr,inc)=>{ inc.forEach(r=>{ if(!r.id) r.id=newId(); const i=arr.findIndex(x=>x.id===r.id); if(i>=0) arr[i]=r; else arr.push(r); }); };
+      mergeIn(s.logs,inLogs); mergeIn(s.recipes,inRec); if(d.gear) s.gear=d.gear; }, `백업 불러오기 (${inLogs.length}개 기록)`);
+    toast(`기록 ${inLogs.length}개, 레시피 ${inRec.length}개를 합쳤어요`);
+  }catch(err){ toast(connected?'파일을 읽지 못했어요 (brewnote JSON인지 확인)':'먼저 깃허브에 연결하세요'); }
+});
+
+/* ---------- boot ---------- */
+const cached=lsGet(CACHE_KEY);
+if(cached&&cached.store){ store=cached.store; sha=cached.sha||null; }
+resetForm(); applyStore(); fillCfgForm(); setStatus(); connect();
+</script>
+</body>
+</html>
