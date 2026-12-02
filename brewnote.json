@@ -79,9 +79,7 @@
      "acid": [
       "레몬·시트러스"
      ],
-     "sweet": [
-      "과일 단맛"
-     ],
+     "sweet": [],
      "flavor": [
       "꽃(자스민)"
      ],
@@ -95,7 +93,7 @@
     "liking": 4
    },
    "notes": "",
-   "updatedAt": 1796190475275,
+   "updatedAt": 1796191471640,
    "id": "mx5pfksr8evb1z"
   }
  ],
