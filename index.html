@@ -52,6 +52,9 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu
 input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
 input[type="number"],.mono{font-family:var(--mono)}
 textarea{resize:vertical;min-height:64px}
+.grid>*,.grid3>*{min-width:0}
+input[type="date"],input[type="datetime-local"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;min-height:42px}
+input[type="date"]::-webkit-date-and-time-value,input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fg)}
 .check input{width:20px;height:20px}
@@ -267,14 +270,14 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
       <div class="grid">
         <label class="f full">별칭 (선택)<input id="b-alias" placeholder="비우면 로스터리·나라·지역으로 이름을 만들어요"></label>
         <label class="f">로스터리<input id="b-roaster" placeholder="예: 언스페셜티"></label>
-        <label class="f">나라<input id="b-country" list="country-list" placeholder="예: 에티오피아"></label>
-        <label class="f">지역<input id="b-region" placeholder="예: 구지"></label>
-        <label class="f">농장·워싱스테이션<input id="b-farm" placeholder="예: 함벨라"></label>
-        <label class="f">품종<input id="b-variety" list="variety-list" placeholder="예: 에어룸, 게이샤"></label>
+        <label class="f">나라<input id="b-country" list="country-list" placeholder="e.g. Ethiopia"></label>
+        <label class="f">지역<input id="b-region" placeholder="e.g. Guji"></label>
+        <label class="f">농장·워싱스테이션<input id="b-farm" placeholder="e.g. Hambela"></label>
+        <label class="f">품종<input id="b-variety" list="variety-list" placeholder="e.g. Heirloom, Gesha"></label>
         <label class="f">로스팅 날짜<input id="b-roastdate" type="date"></label>
-        <label class="f full">처리 방식 (자유 입력)<input id="b-process" placeholder="예: 72시간 무산소 내추럴, 리치 인퓨즈드 — 아래 칩은 빠른 선택용"></label>
+        <label class="f full">처리 방식 (자유 입력)<input id="b-process" placeholder="e.g. 72h Anaerobic Natural, Lychee Infused — 아래 칩은 빠른 선택용"></label>
         <div class="chips full" id="process-chips"></div>
-        <label class="f">배전도<select id="b-level"><option value="">모름</option><option>약배전</option><option>중약배전</option><option>중배전</option><option>중강배전</option><option>강배전</option></select></label>
+        <label class="f">배전도<select id="b-level"><option value="">모름</option><option>Extra light</option><option>Light</option><option>Medium</option><option>Dark</option></select></label>
         <label class="f">컵 노트 (로스터리 설명)<input id="b-cup" placeholder="예: 복숭아, 자스민, 꿀"></label>
       </div>
       <div class="row">
@@ -282,8 +285,8 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <button class="btn" type="button" id="b-save">원두 저장</button>
       </div>
     </fieldset>
-    <datalist id="country-list"><option value="에티오피아"><option value="케냐"><option value="콜롬비아"><option value="파나마"><option value="과테말라"><option value="코스타리카"><option value="엘살바도르"><option value="온두라스"><option value="브라질"><option value="페루"><option value="볼리비아"><option value="르완다"><option value="부룬디"><option value="인도네시아"><option value="예멘"></datalist>
-    <datalist id="variety-list"><option value="에어룸"><option value="게이샤"><option value="부르봉"><option value="티피카"><option value="카투라"><option value="SL28"><option value="SL34"><option value="파카마라"><option value="핑크 부르봉"><option value="시드라"><option value="74110"></datalist>
+    <datalist id="country-list"><option value="Ethiopia"><option value="Kenya"><option value="Colombia"><option value="Panama"><option value="Guatemala"><option value="Costa Rica"><option value="El Salvador"><option value="Honduras"><option value="Nicaragua"><option value="Brazil"><option value="Peru"><option value="Bolivia"><option value="Ecuador"><option value="Mexico"><option value="Rwanda"><option value="Burundi"><option value="Uganda"><option value="Tanzania"><option value="Indonesia"><option value="Yemen"><option value="China"><option value="Taiwan"></datalist>
+    <datalist id="variety-list"><option value="Heirloom"><option value="74110"><option value="74112"><option value="Gesha"><option value="Bourbon"><option value="Pink Bourbon"><option value="Red Bourbon"><option value="Typica"><option value="Caturra"><option value="Catuai"><option value="Pacamara"><option value="SL28"><option value="SL34"><option value="Sidra"><option value="Wush Wush"><option value="Castillo"><option value="Mokka"></datalist>
     <div class="list" id="bean-lib"></div>
   </section>
 
@@ -427,7 +430,7 @@ $('#g-grinder-add').addEventListener('click',()=>{ const n=$('#g-grinder-name').
 renderGear(); renderGearSelects();
 
 /* ---------- beans ---------- */
-const PROCESSES=['워시드','내추럴','허니','무산소 발효','카보닉 마세레이션','웻헐링','디카페인'];
+const PROCESSES=['Washed','Natural','Honey','Anaerobic','Carbonic Maceration','Wet-hulled','Decaf'];
 function beanLabel(b){ return (b.alias&&b.alias.trim()) || [b.roaster,b.country,b.region||b.farm].filter(Boolean).join(' · ') || '(이름 없는 원두)'; }
 function beanSnap(b){ const o={}; ['roaster','country','region','farm','variety','process','roastDate','roastLevel'].forEach(k=>{ if(b[k]) o[k]=b[k]; }); return o; }
 function roastDays(roastDate, ts){ if(!roastDate) return null; const d=new Date(roastDate+'T00:00:00'); const t=new Date(ts); t.setHours(0,0,0,0); const n=Math.round((t-d)/86400000); return n>=0?n:null; }
