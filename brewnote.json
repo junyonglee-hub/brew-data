@@ -1,7 +1,21 @@
 {
  "version": 1,
  "logs": [],
- "recipes": [],
+ "recipes": [
+  {
+   "name": "티티랩 오리가미",
+   "dripper": "오리가미",
+   "filter": "오리가미 웨이브 01",
+   "dose": 16,
+   "water": 260,
+   "temp": 92,
+   "grind": "코만단테 20",
+   "steps": "00:00 40g/\n00:35 140g/\n01:10 200g/\n01:25 260g/\n02:20 complete",
+   "notes": "",
+   "updatedAt": 1796178240392,
+   "id": "mx5i5caxv7dsv8"
+  }
+ ],
  "gear": {
   "grinders": [
    {
