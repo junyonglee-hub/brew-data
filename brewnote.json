@@ -138,6 +138,7 @@
    "alias": "검은새끼돼지 워커",
    "roaster": "검은새끼돼지",
    "country": "Costa Rica, Guatemala, India",
+   "blendRatio": "25, 45, 30",
    "region": "Zarcero, , Chikmagalur",
    "farm": "El Sar, Buena Vista, Bhadra",
    "variety": "Arabica, Arabica, Robusta",
@@ -146,7 +147,7 @@
    "roastLevel": "Medium",
    "cupNotes": "쓰지 않은 적당한 바디, 구수함, 클린한 후미",
    "finished": false,
-   "updatedAt": 1796192471847,
+   "updatedAt": 1796193143133,
    "id": "mx5qmdd32ebbr8"
   }
  ],
