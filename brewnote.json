@@ -166,8 +166,10 @@
    "process": "Pulped Natural, Natural, Washed, Washed",
    "roastLevel": "Medium dark",
    "cupNotes": "아몬드 초콜릿, 오렌지, 부드러운",
+   "price": "23000",
+   "weight": "500",
    "finished": false,
-   "updatedAt": 1796193482490,
+   "updatedAt": 1796195974268,
    "id": "mx5r816jxwyt15"
   }
  ],
