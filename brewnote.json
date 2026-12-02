@@ -149,6 +149,22 @@
    "finished": false,
    "updatedAt": 1796193143133,
    "id": "mx5qmdd32ebbr8"
+  },
+  {
+   "alias": "26/12 클라리멘토 누베그리스",
+   "roaster": "클라리멘토",
+   "country": "Brazil, Uganda, Colombia, Guatemala",
+   "blendRatio": "30, 30, 20, 20",
+   "region": "Sul de Minas, , La Plata (Huila), Palencia",
+   "farm": "Das Almas, Impala, , El Socorro",
+   "variety": ", , , Red Catuai",
+   "roastDate": "",
+   "process": "Pulped Natural, Natural, Washed, Washed",
+   "roastLevel": "Medium dark",
+   "cupNotes": "아몬드 초콜릿, 오렌지, 부드러운",
+   "finished": false,
+   "updatedAt": 1796193482490,
+   "id": "mx5r816jxwyt15"
   }
  ],
  "gear": {
