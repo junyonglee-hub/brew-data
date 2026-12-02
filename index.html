@@ -151,6 +151,8 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .tag{font-size:12px;border-radius:5px;padding:2px 8px;background:var(--sunk)}
 .tag.off{color:var(--danger)}
 .sipline .step b{font-weight:600;color:var(--muted)}
+.chartbox{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.chartbox svg{width:100%;height:auto;display:block;font-family:var(--mono)}
 .sipline{font-size:13px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
 @media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}.bars{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){.tabs button,.seg button,.chip{transition:background .15s}}
@@ -216,7 +218,8 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <label class="f">디스트리뷰터 회전수<input id="f-dist" type="number" inputmode="numeric" placeholder="3"></label>
         <label class="f">탬핑 횟수<input id="f-tamp" type="number" inputmode="numeric" placeholder="1"></label>
         <label class="f">프리인퓨전 (초)<input id="f-pi" type="number" inputmode="decimal" placeholder="8"></label>
-        <label class="f">추출 시간 (초)<input id="f-etime" type="number" inputmode="decimal" placeholder="28"></label>
+        <label class="f">추출 시간 (초, 버튼부터)<input id="f-etime" type="number" inputmode="decimal" placeholder="30"></label>
+        <div class="hint full" style="margin-top:-6px">추출 시간은 버튼 누른 순간부터 멈출 때까지예요 (프리인퓨전 포함).</div>
         <label class="f">추출량 (g)<input id="f-yield" type="number" inputmode="decimal" step="0.1" placeholder="45"></label>
       </div>
     </fieldset>
@@ -622,6 +625,43 @@ function renderBeanInsights(list){
   box.append(el('div','hint','숫자는 평균 점수, 괄호는 원두 개수예요. 개수가 적은 항목은 참고만 하세요.'));
   list.append(box);
 }
+/* lab: grind ↔ time chart for one bean's espresso shots (same grinder as the latest shot) */
+function grindPoints(mine){
+  const esp=mine.filter(x=>x.method==='espresso' && x.esp && x.esp.timeSec!=null && Number.isFinite(parseFloat(x.grind)));
+  if(!esp.length) return {pts:[],grinder:''};
+  const grinder=esp[0].grinder||'';
+  const pts=esp.filter(x=>(x.grinder||'')===grinder).map(x=>({g:parseFloat(x.grind), t:x.esp.timeSec, dose:x.dose, y:x.esp.yield, like:x.t2&&x.t2.liking?x.t2.liking:null, ts:x.ts}));
+  return {pts:pts.sort((a,b)=>a.ts-b.ts), grinder};
+}
+function grindChart({pts,grinder}){
+  const box=el('div','chartbox');
+  const W=320,H=210,L=36,R=12,T=12,B=34;
+  const gs=pts.map(p=>p.g), tsec=pts.map(p=>p.t);
+  let gMin=Math.min(...gs), gMax=Math.max(...gs); if(gMax-gMin<0.2){ gMin-=0.2; gMax+=0.2; } const gPad=(gMax-gMin)*0.12; gMin-=gPad; gMax+=gPad;
+  const tMin=Math.min(20,Math.floor(Math.min(...tsec))-2), tMax=Math.max(40,Math.ceil(Math.max(...tsec))+2);
+  const X=g=>L+(g-gMin)/(gMax-gMin)*(W-L-R), Y=t=>T+(tMax-t)/(tMax-tMin)*(H-T-B);
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('role','img'); svg.setAttribute('aria-label','분쇄도와 추출 시간 그래프');
+  const mk=(tag,attrs,text)=>{ const e=document.createElementNS(NS,tag); Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v)); if(text!=null) e.textContent=text; svg.append(e); return e; };
+  // target band 25–35 s
+  mk('rect',{x:L,y:Y(35),width:W-L-R,height:Y(25)-Y(35),fill:'var(--accent-soft)'});
+  mk('text',{x:W-R-4,y:Y(35)+11,'text-anchor':'end','font-size':9,fill:'var(--accent)'},'목표 25–35초');
+  // axes + ticks
+  mk('line',{x1:L,y1:H-B,x2:W-R,y2:H-B,stroke:'var(--line)'}); mk('line',{x1:L,y1:T,x2:L,y2:H-B,stroke:'var(--line)'});
+  for(let t=Math.ceil(tMin/5)*5;t<=tMax;t+=5){ mk('text',{x:L-5,y:Y(t)+3,'text-anchor':'end','font-size':9,fill:'var(--muted)'},String(t)); }
+  for(let i=0;i<=4;i++){ const g=gMin+(gMax-gMin)*i/4; mk('text',{x:X(g),y:H-B+13,'text-anchor':'middle','font-size':9,fill:'var(--muted)'},g.toFixed(2).replace(/\.?0+$/,'')); }
+  mk('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},`분쇄도 (${grinder||'그라인더'})`);
+  mk('text',{x:10,y:(T+H-B)/2,'text-anchor':'middle','font-size':10,fill:'var(--muted)',transform:`rotate(-90 10 ${(T+H-B)/2})`},'시간(초)');
+  // points: older = faint, latest = ringed
+  pts.forEach((p,i)=>{ const last=i===pts.length-1, op=0.35+0.65*(i+1)/pts.length;
+    mk('circle',{cx:X(p.g),cy:Y(p.t),r:last?5.5:4,fill:'var(--accent)','fill-opacity':op,stroke:last?'var(--fg)':'none','stroke-width':1.5});
+    if(p.like) mk('text',{x:X(p.g)+7,y:Y(p.t)-6,'font-size':9,fill:'var(--muted)'},String(p.like)); });
+  box.append(svg);
+  box.append(el('div','hint','진한 점일수록 최근 기록 · 테두리 있는 점이 마지막 샷 · 점 옆 숫자는 선호도'));
+  const lst=el('div','stats'); pts.slice(-5).reverse().forEach(p=>{ const d=el('div'); d.textContent=`${p.g} → ${p.t}s`+((p.dose&&p.y)?` · ${p.dose}g→${p.y}g`:'')+(p.like?` · ${p.like}/9`:''); lst.append(d); });
+  box.append(lst);
+  return box;
+}
 function renderBeanLib(){
   const list=$('#bean-lib'); list.textContent='';
   if(!beans.length){ list.append(Object.assign(el('div','empty'),{textContent:'등록한 원두가 없어요. 봉투를 뜯을 때 위에서 한 번 등록해 두면, 기록할 땐 고르기만 하면 돼요.'})); return; }
@@ -666,7 +706,16 @@ function renderBeanLib(){
     bDel.onclick=async()=>{ if(bDel.dataset.armed!=='1'){ bDel.dataset.armed='1'; bDel.textContent='한 번 더'; setTimeout(()=>{bDel.dataset.armed='';bDel.textContent='삭제';},3000); return; }
       try{ await beansCol.doc(b.id).delete(); toast('삭제했어요 (기록에 남은 원두 정보는 그대로예요)'); }catch{ toast('삭제하지 못했어요'); } };
     if(done) act.append(bEdit);
-    act.append(bDel); c.append(act); list.append(c);
+    act.append(bDel);
+    const gpts=grindPoints(mine);
+    if(gpts.pts.length>=2){
+      const gBtn=el('button','btn ghost small','분쇄도 · 시간 그래프 보기'); gBtn.type='button'; gBtn.style.alignSelf='flex-start';
+      let gBox=null;
+      gBtn.onclick=()=>{ if(gBox){ gBox.remove(); gBox=null; gBtn.textContent='분쇄도 · 시간 그래프 보기'; return; }
+        gBox=grindChart(gpts); gBtn.after(gBox); gBtn.textContent='그래프 닫기'; };
+      c.append(gBtn);
+    }
+    c.append(act); list.append(c);
   });
 }
 
@@ -1187,7 +1236,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02i';
+const APP_VERSION='2026-12-02j';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
