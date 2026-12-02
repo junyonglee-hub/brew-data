@@ -16,6 +16,23 @@
    "id": "mx5i5caxv7dsv8"
   }
  ],
+ "beans": [
+  {
+   "alias": "티티랩 언노트",
+   "roaster": "아이덴티티 커피랩",
+   "country": "Ethiopia",
+   "region": "Heri Agena, Bura, Sidama",
+   "farm": "Karamo Station",
+   "variety": "74158",
+   "roastDate": "2026-11-19",
+   "process": "허니",
+   "roastLevel": "약배전",
+   "cupNotes": "Hibiscus, Lychee, Shine muscat, White sugar",
+   "finished": false,
+   "updatedAt": 1796178812854,
+   "id": "mx5ihm0me0b73w"
+  }
+ ],
  "gear": {
   "grinders": [
    {
