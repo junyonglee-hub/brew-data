@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "logs": [],
+ "recipes": [],
+ "gear": {
+  "grinders": [
+   {
+    "name": "코만단테",
+    "unit": "클릭",
+    "for": "brew"
+   },
+   {
+    "name": "ITOP03",
+    "unit": "다이얼",
+    "for": "espresso"
+   }
+  ],
+  "drippers": [
+   "하리오 V60 02",
+   "오리가미"
+  ],
+  "filters": [
+   "하리오 V60 02",
+   "칼리타 웨이브 185"
+  ]
+ }
+}
