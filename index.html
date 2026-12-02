@@ -532,11 +532,11 @@ function renderHints(){
   const words=new Set([...Object.values(T.desc).flat(), ...STAGES.flatMap(([k])=>T.stages[k]?T.stages[k].sip.flat():[]), ...T.aroma.dry, ...T.aroma.wet]);
   const esp = method==='espresso'; const out=[];
   const has=(...w)=>w.some(x=>words.has(x));
-  const under=has('시큼함(덜 추출)','밍밍함','향이 약함'), over=has('떫음','쓴 탄맛','텁텁함');
+  const under=has('시큼·날카로움(덜 추출)','시큼함(덜 추출)','날카로움','밍밍함','향이 약함'), over=has('떫음','쓴 탄맛','텁텁함');
   if(under && !over){ out.push(['덜 추출된 쪽', esp?['다이얼 조금 곱게 (시간 늘리기)','추출량 조금 늘리기']:['1클릭 곱게','물 온도 1~2도 올리기']]); }
   if(over && !under){ out.push(['과하게 추출된 쪽', esp?['다이얼 조금 굵게 (시간 줄이기)','추출량 조금 줄이기']:['1클릭 굵게','물 온도 1~2도 내리기','마지막 푸어 덜 휘젓기']]); }
   if(under && over){ out.push(['덜 추출과 과추출이 섞임 → 고르지 않게 추출됐을 수 있어요', esp?['WDT 더 꼼꼼히','탬핑 수평 확인']:['물줄기 고르게, 가운데만 붓지 않기','뜸 들일 때 가루 다 적시기']]); }
-  if(has('날카로움')) out.push(['신맛이 날카로움', esp?['추출량 조금 늘리기']:['1클릭 곱게','물 온도 1도 올리기']]);
+  if(has('한약·약초')) out.push(['한약 같은 쓴맛', esp?['물 온도 1~2도 내리기','추출량 조금 줄이기','더 연하게 볶은 원두 시도']:['물 온도 1~2도 내리기','더 연하게 볶은 원두 시도']]);
   if(has('종이맛')) out.push(['종이맛', ['필터 린싱 충분히']]);
   if(has('풋내·식물성','풋내')) out.push(['풋내', ['물 온도 올리기','로스팅 후 며칠 더 쉬게 두기']]);
   if(T.strength && T.strength<=2) out.push(['묽음', esp?['추출량 줄이기 (예: 1:2.5 → 1:2.2)']:['원두 1g 늘리기','물 비율 줄이기 (예: 1:16 → 1:15)']]);
@@ -708,13 +708,14 @@ function updateRatio(){
 const STAGES = [['hot','뜨거울 때'],['warm','따뜻할 때'],['cool','식었을 때']];
 const BASIC = ['basic','기본 맛',['신맛','단맛','쓴맛','감칠맛','짠맛'],false];
 const DESC = [
-  ['acid','신맛의 성격',['레몬·시트러스','자몽','사과·청포도','베리 산미','와인 같은','시큼함(덜 추출)','날카로움'],false],
+  ['acid','신맛의 성격',['레몬·시트러스','자몽','사과·청포도','베리 산미','와인 같은','시큼·날카로움(덜 추출)'],false],
   ['sweet','단맛의 성격',['꿀','캐러멜','흑설탕','메이플','과일 단맛','초콜릿 단맛'],false],
+  ['bitter','쓴맛의 성격',['다크초콜릿·카카오','기분 좋은 쌉쌀함','한약·약초'],false],
   ['flavor','향미 · 과일',['베리','시트러스','핵과(복숭아·자두)','사과·배','청포도','열대과일','리치','건과일'],false],
   ['flavor','향미 · 꽃·차',['자스민','난꽃','장미','오렌지 꽃','홍차','녹차','얼그레이','허브'],false],
-  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','고소한 곡물','향신료','발효·와인'],false],
+  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','고소한 곡물','토스트·빵','스모키','향신료','발효·와인'],false],
   ['body','질감',['물 같은','홍차 같은','실키','시럽 같은','크리미','묵직함'],false],
-  ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함','짠맛'],true]
+  ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함'],true]
 ];
 const AROMA_GROUPS = [...DESC.filter(d=>d[0]==='flavor'), ['sweet','단 향',['꿀','캐러멜','흑설탕','메이플'],false], ['aoff','아쉬운 향',['탄내','흙내','풋내','눅눅한 냄새','향이 약함'],true]];
 const AROMA_STEPS = [['dry','분쇄 직후'],['wet','추출한 컵']];
@@ -724,7 +725,7 @@ const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
 const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
 function blankStage(){ return { sip:[[],[],[],[]], finishSec:null, memo:'' }; }
 function stageEmpty(s){ return !s || (s.sip.every(a=>!a.length) && s.finishSec==null && !s.memo); }
-function blankTaste(){ return { v:3, mode:'detail', stage:'warm', stages:{hot:null,warm:null,cool:null}, strength:null, desc:{acid:[],sweet:[],flavor:[],body:[],off:[]}, aroma:{dry:[],wet:[],memo:''}, clean:false, balance:false, liking:5 }; }
+function blankTaste(){ return { v:3, mode:'detail', stage:'warm', stages:{hot:null,warm:null,cool:null}, strength:null, desc:{acid:[],sweet:[],bitter:[],flavor:[],body:[],off:[]}, aroma:{dry:[],wet:[],memo:''}, clean:false, balance:false, liking:5 }; }
 let T = blankTaste();
 let activeStep = null;
 function curStage(create){ if(!T.stages[T.stage] && create) T.stages[T.stage]=blankStage(); return T.stages[T.stage]; }
@@ -1186,7 +1187,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02h';
+const APP_VERSION='2026-12-02i';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
