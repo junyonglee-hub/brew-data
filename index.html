@@ -305,6 +305,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <label class="f full">별칭 (선택)<input id="b-alias" placeholder="비우면 로스터리·나라·지역으로 이름을 만들어요"></label>
         <label class="f">로스터리<input id="b-roaster" placeholder="예: 언스페셜티"></label>
         <label class="f">나라<input id="b-country" list="country-list" placeholder="e.g. Ethiopia"></label>
+        <label class="f full" id="b-ratio-wrap" hidden>블렌드 비율 (%) — 나라 순서대로<input id="b-ratio" class="mono" inputmode="decimal" placeholder="예: 30, 30, 20, 20"><span class="hint" id="b-ratio-check"></span></label>
         <label class="f">지역<input id="b-region" placeholder="e.g. Guji"></label>
         <label class="f">농장·워싱스테이션<input id="b-farm" placeholder="e.g. Hambela"></label>
         <label class="f">품종<input id="b-variety" list="variety-list" placeholder="e.g. Heirloom, Gesha"></label>
@@ -470,7 +471,18 @@ renderGear(); renderGearSelects();
 /* ---------- beans ---------- */
 const PROCESSES=['Washed','Natural','Honey','Anaerobic','Carbonic Maceration','Wet-hulled','Decaf'];
 function beanLabel(b){ return (b.alias&&b.alias.trim()) || [b.roaster,b.country,b.region||b.farm].filter(Boolean).join(' · ') || '(이름 없는 원두)'; }
-function beanSnap(b){ const o={}; ['roaster','country','region','farm','variety','process','roastDate','roastLevel'].forEach(k=>{ if(b[k]) o[k]=b[k]; }); return o; }
+function beanSnap(b){ const o={}; ['roaster','country','region','farm','variety','process','roastDate','roastLevel','blendRatio'].forEach(k=>{ if(b[k]) o[k]=b[k]; }); return o; }
+/* blend ratio: positional, matches the comma-separated country list */
+const splitPos = s => (s||'').split(',').map(v=>v.trim());
+function countryCount(s){ return splitPos(s).filter(Boolean).length; }
+function blendLine(b){
+  if(!b.blendRatio) return '';
+  const cs=splitPos(b.country), rs=splitPos(b.blendRatio).map(r=>r.replace(/%/g,'').trim());
+  const n=Math.max(cs.length, rs.length); const parts=[];
+  for(let i=0;i<n;i++){ const c=cs[i]||'?', r=rs[i]; if(!cs[i]&&!r) continue; parts.push(r?`${c} ${r}%`:c); }
+  return parts.join(' · ');
+}
+function ratioSum(s){ const v=splitPos(s).map(r=>Number(r.replace(/%/g,''))).filter(Number.isFinite); return v.length?v.reduce((a,x)=>a+x,0):null; }
 function roastDays(roastDate, ts){ if(!roastDate) return null; const d=new Date(roastDate+'T00:00:00'); const t=new Date(ts); t.setHours(0,0,0,0); const n=Math.round((t-d)/86400000); return n>=0?n:null; }
 function beanMeta(info, ts){ if(!info) return ''; const rd=roastDays(info.roastDate, ts);
   return [info.country, info.region, info.farm, info.variety, info.process, info.roastLevel, rd!=null?`로스팅 ${rd}일째`:null].filter(Boolean).join(' · '); }
@@ -548,11 +560,23 @@ function renderProcessChips(){ document.querySelectorAll('#process-chips .chip')
 buildProcessChips();
 $('#b-process').addEventListener('input',renderProcessChips);
 let editingBean=null;
-const BEAN_FIELDS=[['alias','#b-alias'],['roaster','#b-roaster'],['country','#b-country'],['region','#b-region'],['farm','#b-farm'],['variety','#b-variety'],['roastDate','#b-roastdate'],['process','#b-process'],['roastLevel','#b-level'],['cupNotes','#b-cup']];
-function resetBeanForm(){ editingBean=null; $('#b-legend').textContent='새 원두'; BEAN_FIELDS.forEach(([,id])=>$(id).value=''); $('#b-save').textContent='원두 저장'; renderProcessChips(); }
+const BEAN_FIELDS=[['alias','#b-alias'],['roaster','#b-roaster'],['country','#b-country'],['blendRatio','#b-ratio'],['region','#b-region'],['farm','#b-farm'],['variety','#b-variety'],['roastDate','#b-roastdate'],['process','#b-process'],['roastLevel','#b-level'],['cupNotes','#b-cup']];
+function updateRatioField(){
+  const multi=countryCount($('#b-country').value)>1, has=!!$('#b-ratio').value.trim();
+  $('#b-ratio-wrap').hidden = !(multi||has);
+  const chk=$('#b-ratio-check'); chk.textContent='';
+  if(!has) return;
+  const nC=countryCount($('#b-country').value), nR=splitPos($('#b-ratio').value).filter(Boolean).length, sum=ratioSum($('#b-ratio').value);
+  const msg=[]; if(sum!=null && Math.abs(sum-100)>0.01) msg.push(`합계 ${sum}%`); if(nC && nR!==nC) msg.push(`나라 ${nC}개 · 비율 ${nR}개`);
+  chk.textContent = msg.length ? '확인해 주세요: '+msg.join(', ') : '';
+}
+$('#b-country').addEventListener('input',updateRatioField);
+$('#b-ratio').addEventListener('input',updateRatioField);
+function resetBeanForm(){ editingBean=null; $('#b-legend').textContent='새 원두'; BEAN_FIELDS.forEach(([,id])=>$(id).value=''); $('#b-save').textContent='원두 저장'; renderProcessChips(); updateRatioField(); }
 $('#b-reset').addEventListener('click',resetBeanForm);
 $('#b-save').addEventListener('click',async()=>{
   const data={}; BEAN_FIELDS.forEach(([k,id])=>data[k]=$(id).value.trim());
+  if(countryCount(data.country)<2) data.blendRatio='';
   if(!data.alias&&!data.roaster&&!data.country&&!data.region&&!data.farm){ toast('로스터리나 나라 중 하나는 적어 주세요'); return; }
   const old=editingBean?beans.find(b=>b.id===editingBean):null; data.finished=old?!!old.finished:false; data.updatedAt=Date.now();
   $('#b-save').disabled=true;
@@ -617,13 +641,14 @@ function renderBeanLib(){
     c.append(top);
     if(done && b.rating!=null) c.append(el('div','rating-line', RATING[b.rating] + (b.ratingNote?` — ${b.ratingNote}`:'')));
     const meta=[b.roaster, b.country, b.region, b.farm, b.variety, b.process, b.roastLevel].filter(Boolean).join(' · '); if(meta) c.append(el('div','hint',meta));
+    const bl=blendLine(b); if(bl) c.append(el('div','hint','블렌드: '+bl));
     if(b.cupNotes) c.append(el('div','note','로스터리 노트: '+b.cupNotes));
     const {mine,text}=beanMethods(b); const likes=mine.map(x=>x.t2&&x.t2.liking).filter(Boolean);
     if(mine.length) c.append(el('div','stats',text+(likes.length?` · 최고 선호도 ${Math.max(...likes)}/9`:'')));
     const act=el('div','row');
     const bUse=el('button','btn small','이 원두로 기록'); bUse.type='button'; bUse.onclick=()=>{ resetForm(); $('#f-beanid').value=b.id; onBeanSel(); renderLastBox(); showTab('log'); };
     const bEdit=el('button','btn ghost small','수정'); bEdit.type='button';
-    bEdit.onclick=()=>{ editingBean=b.id; $('#b-legend').textContent='원두 수정'; BEAN_FIELDS.forEach(([k,id])=>$(id).value=b[k]||''); $('#b-save').textContent='수정 저장'; renderProcessChips(); window.scrollTo(0,0); };
+    bEdit.onclick=()=>{ editingBean=b.id; $('#b-legend').textContent='원두 수정'; BEAN_FIELDS.forEach(([k,id])=>$(id).value=b[k]||''); $('#b-save').textContent='수정 저장'; renderProcessChips(); updateRatioField(); window.scrollTo(0,0); };
     const save=async(patch,msg)=>{ try{ await beansCol.doc(b.id).set({...b, ...patch, updatedAt:Date.now()}); if(msg) toast(msg); }catch{ toast('저장하지 못했어요'); } };
     const openRater=()=>{ if(c.querySelector('.rater')) return; act.hidden=true;
       c.append(rater(b, res=>{ if(res===null){ c.querySelector('.rater').remove(); act.hidden=false; return; }
@@ -1161,7 +1186,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02g';
+const APP_VERSION='2026-12-02h';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
