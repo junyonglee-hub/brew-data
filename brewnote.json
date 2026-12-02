@@ -117,6 +117,20 @@
    "notes": "",
    "updatedAt": 1796178240392,
    "id": "mx5i5caxv7dsv8"
+  },
+  {
+   "name": "26/12 클라리멘토 월픽",
+   "dripper": "하리오 V60 02",
+   "filter": "하리오 V60 02",
+   "dose": 16,
+   "water": 250,
+   "temp": 93,
+   "grind": "코만단테 23",
+   "steps": "00:00 50g/\n00:45 150g/\n01:30 250g/\n02:30 Finish",
+   "notes": "주시 & 이그조틱\n주입유량 10g/s",
+   "updatedAt": 1796200084916,
+   "archived": false,
+   "id": "mx5v5jn8pkn21l"
   }
  ],
  "beans": [
