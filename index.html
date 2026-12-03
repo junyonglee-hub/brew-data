@@ -535,7 +535,7 @@ function renderLastBox(){
 /* hints from what was tasted */
 function renderHints(){
   const box=$('#next-hints'); box.textContent='';
-  const words=new Set([...Object.values(T.desc).flat(), ...STAGES.flatMap(([k])=>T.stages[k]?T.stages[k].sip.flat():[]), ...T.aroma.dry, ...T.aroma.wet]);
+  const words=new Set([...Object.values(T.desc).flat(), ...STAGES.flatMap(([k])=>T.stages[k]?[...T.stages[k].sip.flat(), ...(T.stages[k].aroma||[])]:[]), ...T.aroma.dry, ...T.aroma.wet]);
   const esp = method==='espresso'; const out=[];
   const has=(...w)=>w.some(x=>words.has(x));
   const under=has('시큼·날카로움(덜 추출)','시큼함(덜 추출)','날카로움','밍밍함','향이 약함'), over=has('떫음','쓴 탄맛','텁텁함');
@@ -794,8 +794,8 @@ const OFF_WORDS = new Set([...DESC,...AROMA_GROUPS].filter(d=>d[3]).flatMap(d=>d
 const SIP = ['첫맛','중간','끝맛','여운'];
 const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
 const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
-function blankStage(){ return { sip:[[],[],[],[]], finishSec:null, memo:'' }; }
-function stageEmpty(s){ return !s || (s.sip.every(a=>!a.length) && s.finishSec==null && !s.memo); }
+function blankStage(){ return { aroma:[], sip:[[],[],[],[]], finishSec:null, memo:'' }; }
+function stageEmpty(s){ return !s || (!(s.aroma&&s.aroma.length) && s.sip.every(a=>!a.length) && s.finishSec==null && !s.memo); }
 function blankTaste(){ return { v:3, mode:'detail', stage:'warm', stages:{hot:null,warm:null,cool:null}, strength:null, desc:{acid:[],sweet:[],bitter:[],flavor:[],body:[],off:[]}, aroma:{dry:[],wet:[],memo:''}, clean:false, balance:false, liking:5 }; }
 let T = blankTaste();
 let activeStep = null;
@@ -824,33 +824,36 @@ function chipGroup(groups, isOn, onToggle){
 /* overall descriptors */
 $('#desc-groups').replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'}));
 
+/* rows inside one temperature: aroma first, then the sip timeline. 첫맛 offers the five basic tastes only. */
+const STEP_ROWS=[{key:'a',label:'향'}, ...SIP.map((label,i)=>({key:i,label}))];
+function stepWords(st,key){ if(!st) return []; return key==='a' ? (st.aroma||[]) : st.sip[key]; }
+function stepGroups(key){ return key==='a' ? AROMA_GROUPS : key===0 ? [BASIC] : [BASIC,...DESC]; }
+function fillTags(tags, words){ tags.textContent=''; if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—')); }
 function renderSteps(){
   const box=$('#sip-steps'); box.textContent='';
   const st=curStage(false);
-  SIP.forEach((label,i)=>{
-    const words = st ? st.sip[i] : [];
-    const row=el('div','step-row'+(activeStep===i?' active':''));
+  STEP_ROWS.forEach(({key,label},idx)=>{
+    const row=el('div','step-row'+(activeStep===key?' active':'')); row.dataset.key=String(key);
     row.append(el('span','lbl',label));
-    const tags=el('div','tags');
-    if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—'));
-    row.append(tags);
-    const b=el('button','btn ghost small',activeStep===i?'닫기':'고르기'); b.type='button';
-    b.addEventListener('click',()=>{ activeStep = activeStep===i ? null : i; renderSteps(); });
+    const tags=el('div','tags'); fillTags(tags, stepWords(st,key)); row.append(tags);
+    const b=el('button','btn ghost small',activeStep===key?'닫기':'고르기'); b.type='button';
+    b.addEventListener('click',()=>{ activeStep = activeStep===key ? null : key; renderSteps(); });
     row.append(b); box.append(row);
-    if(activeStep===i){
+    if(activeStep===key){
       const p=el('div','picker');
-      p.append(chipGroup([BASIC,...DESC],(k,w)=>{ const s=curStage(false); return !!s && s.sip[i].includes(w); },
-        (k,w)=>{ const s=curStage(true); const a=s.sip[i]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(i); renderStageMeta(); }));
-      const foot=el('div','picker-foot'); const next=el('button','btn small', i<3?`다음: ${SIP[i+1]}`:'완료'); next.type='button';
-      next.addEventListener('click',()=>{ activeStep = i<3 ? i+1 : null; renderSteps(); }); foot.append(next); p.append(foot);
+      if(key===0) p.append(el('div','hint','첫맛은 기본 맛 중에서만 골라요.'));
+      p.append(chipGroup(stepGroups(key),(k,w)=>stepWords(curStage(false),key).includes(w),
+        (k,w)=>{ const s=curStage(true); if(key==='a' && !Array.isArray(s.aroma)) s.aroma=[]; const a=key==='a'?s.aroma:s.sip[key]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(key); renderStageMeta(); }));
+      const nxt=STEP_ROWS[idx+1];
+      const foot=el('div','picker-foot'); const next=el('button','btn small', nxt?`다음: ${nxt.label}`:'완료'); next.type='button';
+      next.addEventListener('click',()=>{ activeStep = nxt ? nxt.key : null; renderSteps(); }); foot.append(next); p.append(foot);
       box.append(p);
     }
   });
 }
-function updateStepTags(i){
-  const row=$('#sip-steps').querySelectorAll('.step-row')[i]; if(!row) return;
-  const tags=row.querySelector('.tags'); tags.textContent=''; const s=curStage(false); const words=s?s.sip[i]:[];
-  if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—'));
+function updateStepTags(key){
+  const row=[...$('#sip-steps').querySelectorAll('.step-row')].find(r=>r.dataset.key===String(key)); if(!row) return;
+  fillTags(row.querySelector('.tags'), stepWords(curStage(false),key));
 }
 function renderStageMeta(){
   const st=curStage(false);
@@ -910,6 +913,7 @@ function normalizeT(src){
   const t={...b, mode:'detail', strength:s.strength??null, clean:!!s.clean, balance:!!s.balance, liking:s.liking||5, desc:{...b.desc,...(s.desc||{})}, aroma:{dry:[...((s.aroma&&s.aroma.dry)||[])], wet:[...((s.aroma&&s.aroma.wet)||[])], memo:(s.aroma&&s.aroma.memo)||''}};
   STAGES.forEach(([k])=>{ const o=s.stages&&s.stages[k]; if(!o) return; const ns=blankStage();
     if(Array.isArray(o.sip)) ns.sip=[0,1,2,3].map(i=>Array.isArray(o.sip[i])?o.sip[i]:[]);
+    ns.aroma=Array.isArray(o.aroma)?[...o.aroma]:[];
     ns.finishSec=o.finishSec??null; ns.memo=o.memo||''; t.stages[k]=stageEmpty(ns)?null:ns; });
   if(t.mode==='quick' && (t.stages.hot||t.stages.cool)) t.mode='detail';
   return t;
@@ -1039,6 +1043,7 @@ function renderT2(c, raw){
   STAGES.forEach(([k,label])=>{ const st=t.stages[k]; if(!st) return;
     const box=el('div','stage-line'); box.append(el('span','lbl',label));
     const right=el('div'); right.style.display='flex'; right.style.flexDirection='column'; right.style.gap='4px'; right.style.minWidth='0';
+    if(st.aroma&&st.aroma.length){ const al=el('div','sipline'); const g=el('span','step'); g.append(el('b',null,'향 ')); g.append(document.createTextNode(st.aroma.join(', '))); al.append(g); right.append(al); }
     if(st.sip.some(a=>a.length)){ const sl=el('div','sipline'); let first=true;
       st.sip.forEach((words,i)=>{ if(!words.length) return; if(!first) sl.append(el('span','arrow','→')); first=false;
         const g=el('span','step'); g.append(el('b',null,SIP[i]+' ')); g.append(document.createTextNode(words.join(', '))); sl.append(g); });
@@ -1065,7 +1070,7 @@ function searchText(x){
     ...Object.values(bi), ...(cur?[cur.alias,cur.roaster,cur.country,cur.region,cur.farm,cur.variety,cur.process,cur.roastLevel,cur.cupNotes]:[]),
     x.grinder, b.dripper, b.filter, b.recipeName, x.notes, x.nextTry];
   if(t){ parts.push(...Object.values(t.desc).flat(), ...t.aroma.dry, ...t.aroma.wet, t.aroma.memo);
-    STAGES.forEach(([k])=>{ const s=t.stages[k]; if(s) parts.push(...s.sip.flat(), s.memo); }); }
+    STAGES.forEach(([k])=>{ const s=t.stages[k]; if(s) parts.push(...(s.aroma||[]), ...s.sip.flat(), s.memo); }); }
   return parts.filter(Boolean).join(' ').toLowerCase();
 }
 function renderNotes(){
@@ -1248,7 +1253,7 @@ $('#exp-csv').addEventListener('click',()=>{
   const rows=[head];
   logs.forEach(x=>{ const b=x.brew||{}, e=x.esp||{}; const t=x.t2?normalizeT(x.t2):null;
     const out = x.method==='espresso'? e.yield : b.water;
-    const stageStr=k=>{ const s=t&&t.stages[k]; if(!s) return ''; return SIP.map((l,i)=>s.sip[i].length?`${l}:${s.sip[i].join('/')}`:'').filter(Boolean).join(' > ')+(s.finishSec!=null?` (여운 ${s.finishSec}s)`:'')+(s.memo?` - ${s.memo}`:''); };
+    const stageStr=k=>{ const s=t&&t.stages[k]; if(!s) return ''; return [(s.aroma&&s.aroma.length)?`향:${s.aroma.join('/')}`:'', ...SIP.map((l,i)=>s.sip[i].length?`${l}:${s.sip[i].join('/')}`:'')].filter(Boolean).join(' > ')+(s.finishSec!=null?` (여운 ${s.finishSec}s)`:'')+(s.memo?` - ${s.memo}`:''); };
     rows.push([ new Date(x.ts).toISOString().slice(0,16).replace('T',' '), x.method==='espresso'?'에스프레소':'브루잉', x.bean, ...(bi=>[bi.roaster,bi.country,bi.region,bi.farm,bi.variety,bi.process,bi.roastLevel,bi.roastDate,roastDays(bi.roastDate,x.ts)])(x.beanInfo||{}), x.grinder, x.grind, x.temp, x.dose,
       b.water??'', e.yield??'', (x.dose&&out)?(out/x.dose).toFixed(2):'', x.method==='espresso'?e.timeSec:b.timeSec, b.dripper||'', b.filter||'', b.recipeName||'',
       x.method==='espresso'?(e.rdt?'Y':'N'):'', x.method==='espresso'?(e.wdt?'Y':'N'):'', e.wdtCount??'', e.distRot??'', e.tamp??'', e.piSec??'',
@@ -1268,7 +1273,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-02l';
+const APP_VERSION='2026-12-03a';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
