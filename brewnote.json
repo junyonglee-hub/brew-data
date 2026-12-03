@@ -136,6 +136,7 @@
     "mode": "detail",
     "stages": {
      "hot": {
+      "aroma": [],
       "sip": [
        [
         "쓴맛",
@@ -157,6 +158,7 @@
       "memo": "달콤, 고소, 카라멜"
      },
      "warm": {
+      "aroma": [],
       "sip": [
        [
         "신맛",
@@ -185,6 +187,7 @@
       "memo": ""
      },
      "cool": {
+      "aroma": [],
       "sip": [
        [
         "자스민",
@@ -258,9 +261,9 @@
     "balance": true,
     "liking": 5
    },
-   "notes": "",
+   "notes": "잘 내린듯. 맛이 내 취향은 아닌듯.",
    "nextTry": "",
-   "updatedAt": 1796270985791,
+   "updatedAt": 1796271921257,
    "id": "mx71cn9ynwi9a3"
   }
  ],
