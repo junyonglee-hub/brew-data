@@ -571,17 +571,8 @@ $('#b-process').addEventListener('input',renderProcessChips);
 let editingBean=null;
 const BEAN_FIELDS=[['alias','#b-alias'],['roaster','#b-roaster'],['country','#b-country'],['blendRatio','#b-ratio'],['region','#b-region'],['farm','#b-farm'],['variety','#b-variety'],['roastDate','#b-roastdate'],['process','#b-process'],['roastLevel','#b-level'],['cupNotes','#b-cup'],['price','#b-price'],['weight','#b-weight']];
 /* price per 100 g, and per cup using this bean's average dose (or 18 g) */
-/* when a bean was first added: saved time, or for beans from before this field, the earliest sign we have */
-function beanAddedAt(b){
-  if(b.createdAt) return b.createdAt;
-  const ts=logs.filter(x=>x.beanId===b.id).map(x=>x.ts).filter(Boolean);
-  if(ts.length) return Math.min(...ts);
-  if(b.roastDate){ const d=new Date(b.roastDate+'T00:00:00').getTime(); if(Number.isFinite(d)) return d; }
-  return b.updatedAt||null;
-}
-function seasonLabel(ms){ if(!ms) return ''; const d=new Date(ms), m=d.getMonth()+1;
-  const season = m>=3&&m<=5?'봄' : m>=6&&m<=8?'여름' : m>=9&&m<=11?'가을' : '겨울';
-  return `${d.getFullYear()}년 ${season}`; }
+/* roast month from the bean's roast date, e.g. "2026년 11월" */
+function roastMonth(b){ const m=/^(\d{4})-(\d{2})/.exec(b&&b.roastDate||''); return m?`${m[1]}년 ${Number(m[2])}월`:''; }
 const won = n => Math.round(n).toLocaleString('ko-KR')+'원';
 function per100(b){ const p=num(b.price), w=num(b.weight); return (p&&w)? p/w*100 : null; }
 function priceLine(b, mine){
@@ -609,7 +600,6 @@ $('#b-save').addEventListener('click',async()=>{
   if(countryCount(data.country)<2) data.blendRatio='';
   if(!data.alias&&!data.roaster&&!data.country&&!data.region&&!data.farm){ toast('로스터리나 나라 중 하나는 적어 주세요'); return; }
   const old=editingBean?beans.find(b=>b.id===editingBean):null; data.finished=old?!!old.finished:false; data.updatedAt=Date.now();
-  data.createdAt = old ? beanAddedAt(old) : Date.now();
   $('#b-save').disabled=true;
   try{ if(editingBean) await beansCol.doc(editingBean).set(data); else await beansCol.add(data); toast('원두를 저장했어요'); resetBeanForm(); }
   catch{ toast(!connected?'먼저 장비 탭에서 깃허브에 연결하세요':'저장하지 못했어요'); } finally{ $('#b-save').disabled=false; }
@@ -717,7 +707,7 @@ function renderBeanLib(){
     c.append(top);
     if(done && b.rating!=null) c.append(el('div','rating-line', RATING[b.rating] + (b.ratingNote?` — ${b.ratingNote}`:'')));
     const meta=[b.roaster, b.country, b.region, b.farm, b.variety, b.process, b.roastLevel].filter(Boolean).join(' · '); if(meta) c.append(el('div','hint',meta));
-    const added=beanAddedAt(b); if(added){ const d=new Date(added); c.append(el('div','hint',`${seasonLabel(added)} 등록 · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`+(b.createdAt?'':' (추정)'))); }
+    const rm=roastMonth(b); if(rm) c.append(el('div','hint',`${rm} 로스팅`));
     const bl=blendLine(b); if(bl) c.append(el('div','hint','블렌드: '+bl));
     const pl=priceLine(b, logs.filter(x=>x.beanId===b.id)); if(pl) c.append(el('div','stats',pl));
     if(b.cupNotes) c.append(el('div','note','로스터리 노트: '+b.cupNotes));
@@ -1108,7 +1098,7 @@ function renderLegacy(c, x){
 function searchText(x){
   const bi=x.beanInfo||{}, cur=x.beanId?beans.find(b=>b.id===x.beanId):null, b=x.brew||{}, t=x.t2?normalizeT(x.t2):null;
   const parts=[x.bean, x.method==='espresso'?'에스프레소 espresso':'브루잉 brewing',
-    ...Object.values(bi), ...(cur?[cur.alias,cur.roaster,cur.country,cur.region,cur.farm,cur.variety,cur.process,cur.roastLevel,cur.cupNotes,seasonLabel(beanAddedAt(cur))]:[]),
+    ...Object.values(bi), ...(cur?[cur.alias,cur.roaster,cur.country,cur.region,cur.farm,cur.variety,cur.process,cur.roastLevel,cur.cupNotes,roastMonth(cur)]:[]),
     x.grinder, b.dripper, b.filter, b.recipeName, x.notes, x.nextTry];
   if(t){ parts.push(...Object.values(t.desc).flat(), ...t.aroma.dry, ...t.aroma.wet, t.aroma.memo);
     STAGES.forEach(([k])=>{ const s=t.stages[k]; if(s) parts.push(...(s.aroma||[]), ...s.sip.flat(), s.memo); }); }
@@ -1316,7 +1306,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03f';
+const APP_VERSION='2026-12-03g';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
