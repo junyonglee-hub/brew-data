@@ -780,16 +780,23 @@ function updateRatio(){
 const STAGES = [['hot','뜨거울 때'],['warm','따뜻할 때'],['cool','식었을 때']];
 const BASIC = ['basic','기본 맛',['신맛','단맛','쓴맛','감칠맛','짠맛'],false];
 const DESC = [
-  ['acid','신맛의 성격',['레몬·시트러스','자몽','사과·청포도','베리 산미','와인 같은','시큼·날카로움(덜 추출)'],false],
-  ['sweet','단맛의 성격',['꿀','캐러멜','흑설탕','메이플','과일 단맛','초콜릿 단맛'],false],
+  ['acid','신맛의 성격',['레몬·시트러스','사과·청포도','베리 산미','와인 같은','시큼·날카로움(덜 추출)'],false],
+  ['sweet','단맛의 성격',['꿀','캐러멜·흑설탕','백설탕·깔끔한 단맛','과일 단맛','초콜릿 단맛'],false],
   ['bitter','쓴맛의 성격',['다크초콜릿·카카오','기분 좋은 쌉쌀함','한약·약초'],false],
-  ['flavor','향미 · 과일',['베리','시트러스','핵과(복숭아·자두)','사과·배','청포도','열대과일','리치','건과일'],false],
-  ['flavor','향미 · 꽃·차',['자스민','난꽃','장미','오렌지 꽃','홍차','녹차','얼그레이','허브'],false],
-  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','고소한 곡물','토스트·빵','스모키','향신료','발효·와인'],false],
+  ['flavor','향미 · 과일',['딸기','블루베리','라즈베리·체리','적포도','핵과(복숭아·자두)','시트러스','사과·배·청포도','열대과일·리치','건과일'],false],
+  ['flavor','향미 · 꽃·차',['자스민·흰 꽃','장미','히비스커스','홍차·얼그레이','녹차','허브'],false],
+  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','곡물·토스트','스모키','향신료','발효·와인'],false],
   ['body','질감',['물 같은','홍차 같은','실키','시럽 같은','크리미','묵직함'],false],
-  ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함'],true]
+  ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함','과발효(술 냄새)'],true]
 ];
-const AROMA_GROUPS = [...DESC.filter(d=>d[0]==='flavor'), ['sweet','단 향',['꿀','캐러멜','흑설탕','메이플'],false], ['aoff','아쉬운 향',['탄내','흙내','풋내','눅눅한 냄새','향이 약함'],true]];
+const AROMA_GROUPS = [...DESC.filter(d=>d[0]==='flavor'), ['sweet','단 향',['꿀','캐러멜·흑설탕'],false], ['aoff','아쉬운 향',['탄내','흙내','풋내','눅눅한 냄새','향이 약함'],true]];
+/* chips that were merged: old saved words are shown and edited under the new name */
+const CHIP_ALIAS = { '캐러멜':'캐러멜·흑설탕','흑설탕':'캐러멜·흑설탕','메이플':'캐러멜·흑설탕',
+  '자몽':'레몬·시트러스','시큼함(덜 추출)':'시큼·날카로움(덜 추출)','날카로움':'시큼·날카로움(덜 추출)',
+  '사과·배':'사과·배·청포도','청포도':'사과·배·청포도','열대과일':'열대과일·리치','리치':'열대과일·리치',
+  '자스민':'자스민·흰 꽃','꽃(자스민)':'자스민·흰 꽃','난꽃':'자스민·흰 꽃','오렌지 꽃':'자스민·흰 꽃',
+  '홍차':'홍차·얼그레이','얼그레이':'홍차·얼그레이','고소한 곡물':'곡물·토스트','토스트·빵':'곡물·토스트' };
+const mapWords = a => [...new Set((a||[]).map(w=>CHIP_ALIAS[w]||w))];
 const AROMA_STEPS = [['dry','분쇄 직후'],['wet','추출한 컵']];
 const OFF_WORDS = new Set([...DESC,...AROMA_GROUPS].filter(d=>d[3]).flatMap(d=>d[2]));
 const SIP = ['첫맛','중간','끝맛','여운'];
@@ -929,10 +936,10 @@ function tasteForSave(){
 }
 function normalizeT(src){
   const b=blankTaste(); const s=JSON.parse(JSON.stringify(src||{}));
-  const t={...b, mode:'detail', strength:s.strength??null, clean:!!s.clean, balance:!!s.balance, liking:s.liking||5, desc:{...b.desc,...(s.desc||{})}, aroma:{dry:[...((s.aroma&&s.aroma.dry)||[])], wet:[...((s.aroma&&s.aroma.wet)||[])], memo:(s.aroma&&s.aroma.memo)||''}};
+  const t={...b, mode:'detail', strength:s.strength??null, clean:!!s.clean, balance:!!s.balance, liking:s.liking||5, desc:Object.fromEntries(Object.entries({...b.desc,...(s.desc||{})}).map(([k,v])=>[k,mapWords(v)])), aroma:{dry:mapWords(s.aroma&&s.aroma.dry), wet:mapWords(s.aroma&&s.aroma.wet), memo:(s.aroma&&s.aroma.memo)||''}};
   STAGES.forEach(([k])=>{ const o=s.stages&&s.stages[k]; if(!o) return; const ns=blankStage();
-    if(Array.isArray(o.sip)) ns.sip=[0,1,2,3].map(i=>Array.isArray(o.sip[i])?o.sip[i]:[]);
-    ns.aroma=Array.isArray(o.aroma)?[...o.aroma]:[];
+    if(Array.isArray(o.sip)) ns.sip=[0,1,2,3].map(i=>Array.isArray(o.sip[i])?mapWords(o.sip[i]):[]);
+    ns.aroma=mapWords(o.aroma);
     ns.finishSec=o.finishSec??null; ns.memo=o.memo||''; t.stages[k]=stageEmpty(ns)?null:ns; });
   if(t.mode==='quick' && (t.stages.hot||t.stages.cool)) t.mode='detail';
   return t;
@@ -1292,7 +1299,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03c';
+const APP_VERSION='2026-12-03d';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
