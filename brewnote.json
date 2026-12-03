@@ -263,10 +263,11 @@
    "dose": 16,
    "water": 260,
    "temp": 92,
-   "grind": "코만단테 20",
+   "grind": "21",
    "steps": "00:00 40g/\n00:35 140g/\n01:10 200g/\n01:25 260g/\n02:20 complete",
    "notes": "",
-   "updatedAt": 1796178240392,
+   "updatedAt": 1796274996303,
+   "archived": false,
    "id": "mx5i5caxv7dsv8"
   },
   {
