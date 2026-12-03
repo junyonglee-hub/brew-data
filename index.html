@@ -825,8 +825,8 @@ const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
 const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
 const EXTRACT = ['많이 아쉬움','아쉬움','보통','잘 내림','아주 잘 내림'];
 const DRINK = {straight:'스트레이트', americano:'아메리카노', latte:'라떼'};
-/* flavor colour bar: chips are grouped into colour families; each temperature shows the family picked most
-   (ties → the one picked first). The bar runs 뜨거울 때 → 따뜻할 때 → 식었을 때. Off-notes and textures have no colour. */
+/* flavor colour bar: chips are grouped into colour families; each temperature shows the family with the highest
+   weighted score (ties → the one picked first). The bar runs 뜨거울 때 → 따뜻할 때 → 식었을 때. Off-notes and textures have no colour. */
 const FAMILY_COLOR = { red:'#e0566b', pink:'#f2a0b5', purple:'#7b5aa6', orange:'#f2a65a', yellow:'#f3d36b', green:'#9cbf6a', brown:'#a8744a', white:'#efe9dc', black:'#3a3633' };
 const CHIP_FAMILY = {
   '딸기':'red','라즈베리·체리':'red','베리 산미':'red','히비스커스':'red','과일 단맛':'red',
@@ -838,17 +838,23 @@ const CHIP_FAMILY = {
   '캐러멜·흑설탕':'brown','초콜릿':'brown','초콜릿 단맛':'brown','다크초콜릿·카카오':'brown','견과':'brown','기분 좋은 쌉쌀함':'brown','곡물·토스트':'brown',
   '백설탕·깔끔한 단맛':'white',
   '스모키':'black','한약·약초':'black' };
-function dominantColor(words){
-  const count={}, first={};
-  words.forEach((w,i)=>{ const f=CHIP_FAMILY[w]; if(!f) return; count[f]=(count[f]||0)+1; if(!(f in first)) first[f]=i; });
-  const fams=Object.keys(count); if(!fams.length) return null;
-  fams.sort((a,b)=>count[b]-count[a] || first[a]-first[b]);
+/* weighted pick: 중간 ×3, 끝맛 ×2, 여운 ×1, 향 ×1 (첫맛 ×2 for older records);
+   inside one step the chip picked first counts most: ×1, ×0.7, ×0.5, then ×0.35 */
+const STEP_WEIGHT = { aroma:1, sip:[2,3,2,1] };
+const ORDER_WEIGHT = [1, 0.7, 0.5];
+function dominantColor(groups){
+  const score={}, first={}; let n=0;
+  groups.forEach(([words,w])=>words.forEach((word,i)=>{ const f=CHIP_FAMILY[word]; if(!f) return;
+    score[f]=(score[f]||0)+w*(ORDER_WEIGHT[i]??0.35); if(!(f in first)) first[f]=n++; }));
+  const fams=Object.keys(score); if(!fams.length) return null;
+  fams.sort((a,b)=>score[b]-score[a] || first[a]-first[b]);
   return FAMILY_COLOR[fams[0]];
 }
-function stageColor(st){ return st ? dominantColor([...(st.aroma||[]), ...st.sip.flat()]) : null; }
+function stageColor(st){ if(!st) return null;
+  return dominantColor([[st.aroma||[], STEP_WEIGHT.aroma], ...st.sip.map((a,i)=>[a, STEP_WEIGHT.sip[i]])]); }
 function flavorGradient(t, dir){
   let cols=STAGES.map(([k])=>stageColor(t.stages[k])).filter(Boolean);
-  if(!cols.length){ const c=dominantColor(Object.values(t.desc||{}).flat()); if(c) cols=[c]; }
+  if(!cols.length){ const c=dominantColor(Object.values(t.desc||{}).map(a=>[a,1])); if(c) cols=[c]; }
   if(!cols.length) return null;
   if(cols.length===1) return cols[0];
   return `linear-gradient(${dir}, ${cols.map((c,i)=>`${c} ${((i+0.5)/cols.length*100).toFixed(1)}%`).join(', ')})`;
@@ -1369,7 +1375,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03k';
+const APP_VERSION='2026-12-03l';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
