@@ -806,7 +806,7 @@ document.querySelectorAll('[data-tmode]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{ T.stage=b.dataset.stage; activeStep=null; renderStage(); }));
 $('#sip-finish').addEventListener('input',e=>{ curStage(true).finishSec=num(e.target.value); renderStageMeta(); });
 $('#s-memo').addEventListener('input',e=>{ curStage(true).memo=e.target.value; renderStageMeta(); });
-$('#stage-clear').addEventListener('click',()=>{ T.stages[T.stage]=null; activeStep=null; renderStage(); });
+$('#stage-clear').addEventListener('click',()=>{ const gone=T.stages[T.stage]?T.stages[T.stage].sip.flat():[]; T.stages[T.stage]=null; activeStep=null; renderStage(); [...new Set(gone)].forEach(w=>syncDesc(w,false)); });
 
 STRENGTH.forEach((label,i)=>{ const b=el('button',null,label); b.type='button'; b.dataset.str=String(i+1);
   b.addEventListener('click',()=>{ T.strength = T.strength===i+1 ? null : i+1; renderStrength(); }); $('#strength-seg').append(b); });
@@ -823,12 +823,24 @@ function chipGroup(groups, isOn, onToggle){
   return wrap;
 }
 /* overall descriptors */
-$('#desc-groups').replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'}));
+/* overall descriptors: words picked in the hot/warm/cool sip steps are pre-selected here */
+let autoDesc=new Set();
+function descKeyOf(w){ const d=DESC.find(g=>g[2].includes(w)); return d?d[0]:null; }
+function renderDesc(){ $('#desc-groups').replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ autoDesc.delete(w); const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'})); }
+function inAnyStage(w){ return STAGES.some(([k])=>T.stages[k] && T.stages[k].sip.some(a=>a.includes(w))); }
+function syncDesc(w, added){
+  const k=descKeyOf(w); if(!k) return;
+  if(!T.desc[k]) T.desc[k]=[];
+  const a=T.desc[k], has=a.includes(w);
+  if(added && !has){ a.push(w); autoDesc.add(w); renderDesc(); }
+  else if(!added && has && autoDesc.has(w) && !inAnyStage(w)){ a.splice(a.indexOf(w),1); autoDesc.delete(w); renderDesc(); }
+}
+renderDesc();
 
 /* rows inside one temperature: aroma first, then the sip timeline. 첫맛 offers the five basic tastes only. */
 const STEP_ROWS=[{key:'a',label:'향'}, ...SIP.map((label,i)=>({key:i,label}))];
 function stepWords(st,key){ if(!st) return []; return key==='a' ? (st.aroma||[]) : st.sip[key]; }
-function stepGroups(key){ return key==='a' ? AROMA_GROUPS : key===0 ? [BASIC] : [BASIC,...DESC]; }
+function stepGroups(key){ return key==='a' ? AROMA_GROUPS : key===0 ? [BASIC] : DESC; }
 const CHIP_SOFT_MAX=3;
 function limitHint(box, n){ box.textContent = n>CHIP_SOFT_MAX ? `${CHIP_SOFT_MAX}개 이내를 권장해요 · 지금 ${n}개. 가장 강하게 느낀 것만 남겨 보세요.` : ''; box.hidden = n<=CHIP_SOFT_MAX; }
 function fillTags(tags, words){ tags.textContent=''; if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—')); }
@@ -847,7 +859,7 @@ function renderSteps(){
       if(key===0) p.append(el('div','hint','첫맛은 기본 맛 중에서만 골라요.'));
       const lim=el('div','hint limit-hint'); lim.dataset.limit=String(key); limitHint(lim, stepWords(st,key).length);
       p.append(chipGroup(stepGroups(key),(k,w)=>stepWords(curStage(false),key).includes(w),
-        (k,w)=>{ const s=curStage(true); if(key==='a' && !Array.isArray(s.aroma)) s.aroma=[]; const a=key==='a'?s.aroma:s.sip[key]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(key); renderStageMeta(); }));
+        (k,w)=>{ const s=curStage(true); if(key==='a' && !Array.isArray(s.aroma)) s.aroma=[]; const a=key==='a'?s.aroma:s.sip[key]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(key); renderStageMeta(); if(key!=='a') syncDesc(w, j<0); }));
       p.append(lim);
       const nxt=STEP_ROWS[idx+1];
       const foot=el('div','picker-foot'); const next=el('button','btn small', nxt?`다음: ${nxt.label}`:'완료'); next.type='button';
@@ -905,7 +917,7 @@ function renderTaste(){
   $('#stage-seg').hidden=!detail; $('#quality-box').hidden=!detail;
   $('#sip-hint').textContent = detail ? '온도마다 첫맛부터 여운까지' : '첫맛부터 여운까지 느껴진 맛';
   renderStage(); renderStrength();
-  const dg=$('#desc-groups'); dg.replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].includes(w),(k,w)=>{ const a=T.desc[k]; const i=a.indexOf(w); if(i>=0) a.splice(i,1); else a.push(w); }),{id:'desc-groups'}));
+  autoDesc=new Set(); renderDesc();
   $('#q-clean').checked=T.clean; $('#q-balance').checked=T.balance;
   $('#s-liking').value=T.liking; $('#so-liking').textContent=T.liking; $('#liking-label').textContent=LIKING[T.liking];
 }
@@ -1280,7 +1292,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03b';
+const APP_VERSION='2026-12-03c';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
