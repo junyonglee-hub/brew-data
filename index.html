@@ -825,22 +825,30 @@ const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
 const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
 const EXTRACT = ['많이 아쉬움','아쉬움','보통','잘 내림','아주 잘 내림'];
 const DRINK = {straight:'스트레이트', americano:'아메리카노', latte:'라떼'};
-/* flavor colour bar: each chip has a colour; a log's bar runs 뜨거울 때 → 따뜻할 때 → 식었을 때 */
-const CHIP_COLOR = {
-  '딸기':'#e2405a','라즈베리·체리':'#b0173a','블루베리':'#4b3b8f','적포도':'#6d2a5e','베리':'#8e2c66','베리 산미':'#c2365a','와인 같은':'#7a1f3d','발효·와인':'#6a2240','건과일':'#7b3f2a','장미':'#e07a9a','히비스커스':'#c0265e',
-  '핵과(복숭아·자두)':'#f29a6b','열대과일·리치':'#f6c54a','과일 단맛':'#f08a5d',
-  '레몬·시트러스':'#f2d22e','시트러스':'#f5b02e','꿀':'#e8a530','백설탕·깔끔한 단맛':'#f3ead2','자스민·흰 꽃':'#f4efc4','시큼·날카로움(덜 추출)':'#e8e04a',
-  '사과·청포도':'#a8c94a','사과·배·청포도':'#b5cf5a','녹차':'#7fa650','허브':'#5f8f4e','풋내·식물성':'#6b8f3a','풋내':'#6b8f3a',
-  '캐러멜·흑설탕':'#b06a2c','초콜릿':'#5a3522','초콜릿 단맛':'#6b3f26','다크초콜릿·카카오':'#3e2418','견과':'#a87b4f','곡물·토스트':'#c79a5b','바닐라':'#efe0b8','향신료':'#9a4f2a','스모키':'#4a4a4a','홍차·얼그레이':'#a0522d','기분 좋은 쌉쌀함':'#7a5a3a','한약·약초':'#5c5a2e',
-  '떫음':'#9a8f86','텁텁함':'#8c8078','쓴 탄맛':'#2b2622','종이맛':'#cfc6b8','밍밍함':'#d8d8d4','과발효(술 냄새)':'#7d4a6a',
-  '탄내':'#2f2a26','흙내':'#6b5a45','눅눅한 냄새':'#8a8a7a','향이 약함':'#d8d8d4' };
-function stageColors(st){ if(!st) return []; const words=[...(st.aroma||[]), ...st.sip.flat()]; return [...new Set(words.map(w=>CHIP_COLOR[w]).filter(Boolean))]; }
+/* flavor colour bar: chips are grouped into six colour families; each temperature shows the family picked most
+   (ties → the one picked first). The bar runs 뜨거울 때 → 따뜻할 때 → 식었을 때. Off-notes and textures have no colour. */
+const FAMILY_COLOR = { red:'#e0566b', purple:'#7b5aa6', orange:'#f2a65a', yellow:'#f3d36b', green:'#9cbf6a', brown:'#a8744a' };
+const CHIP_FAMILY = {
+  '딸기':'red','라즈베리·체리':'red','베리 산미':'red','장미':'red','히비스커스':'red',
+  '블루베리':'purple','적포도':'purple','베리':'purple','와인 같은':'purple','발효·와인':'purple','건과일':'purple',
+  '핵과(복숭아·자두)':'orange','열대과일·리치':'orange','시트러스':'orange','과일 단맛':'orange',
+  '레몬·시트러스':'yellow','꿀':'yellow','자스민·흰 꽃':'yellow','백설탕·깔끔한 단맛':'yellow','바닐라':'yellow',
+  '사과·청포도':'green','사과·배·청포도':'green','녹차':'green','허브':'green',
+  '캐러멜·흑설탕':'brown','초콜릿':'brown','초콜릿 단맛':'brown','다크초콜릿·카카오':'brown','견과':'brown','곡물·토스트':'brown','향신료':'brown','스모키':'brown','홍차·얼그레이':'brown','기분 좋은 쌉쌀함':'brown','한약·약초':'brown' };
+function dominantColor(words){
+  const count={}, first={};
+  words.forEach((w,i)=>{ const f=CHIP_FAMILY[w]; if(!f) return; count[f]=(count[f]||0)+1; if(!(f in first)) first[f]=i; });
+  const fams=Object.keys(count); if(!fams.length) return null;
+  fams.sort((a,b)=>count[b]-count[a] || first[a]-first[b]);
+  return FAMILY_COLOR[fams[0]];
+}
+function stageColor(st){ return st ? dominantColor([...(st.aroma||[]), ...st.sip.flat()]) : null; }
 function flavorGradient(t, dir){
-  let segs=STAGES.map(([k])=>stageColors(t.stages[k])).filter(c=>c.length);
-  if(!segs.length){ const c=[...new Set(Object.values(t.desc||{}).flat().map(w=>CHIP_COLOR[w]).filter(Boolean))]; if(c.length) segs=[c]; }
-  if(!segs.length) return null;
-  const stops=[]; segs.forEach((cols,i)=>{ const a=i/segs.length, len=1/segs.length; cols.forEach((col,j)=>stops.push(`${col} ${((a+(j+0.5)/cols.length*len)*100).toFixed(1)}%`)); });
-  return stops.length===1 ? stops[0].split(' ')[0] : `linear-gradient(${dir}, ${stops.join(', ')})`;
+  let cols=STAGES.map(([k])=>stageColor(t.stages[k])).filter(Boolean);
+  if(!cols.length){ const c=dominantColor(Object.values(t.desc||{}).flat()); if(c) cols=[c]; }
+  if(!cols.length) return null;
+  if(cols.length===1) return cols[0];
+  return `linear-gradient(${dir}, ${cols.map((c,i)=>`${c} ${((i+0.5)/cols.length*100).toFixed(1)}%`).join(', ')})`;
 }
 function renderFlavorPreview(){ const g=flavorGradient(T,'to right'); $('#flavor-preview').hidden=!g; if(g) $('#flavor-strip').style.background=g; }
 let drink='straight';
@@ -1358,7 +1366,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03h';
+const APP_VERSION='2026-12-03i';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
