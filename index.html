@@ -46,11 +46,14 @@ h1 small{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:4
 section.panel{display:flex;flex-direction:column;gap:14px}
 fieldset{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px;margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
 legend{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);padding:0 6px;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.ratio-val{font-family:var(--mono);min-height:42px;display:flex;align-items:center;padding:9px 10px;border:1px dashed var(--line);border-radius:8px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .full{grid-column:1/-1}
 label.f,div.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
 input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+/* iOS Safari zooms into any field under 16px when tapped; 16px keeps the page still */
+input,select,textarea{font-size:16px}
 input[type="number"],.mono{font-family:var(--mono)}
 textarea{resize:vertical;min-height:64px}
 .grid>*,.grid3>*{min-width:0}
@@ -200,7 +203,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <label class="f">그라인더<select id="f-grinder"></select></label>
         <label class="f"><span id="grind-label">분쇄도 (클릭)</span><input id="f-grind" inputmode="decimal" class="mono" placeholder="22"></label>
         <label class="f">원두 (g)<input id="f-dose" type="number" inputmode="decimal" step="0.1" placeholder="20"></label>
-        <div class="f readout full" id="ratio-out">비율 <b>–</b></div>
+        <div class="f"><span id="ratio-label">비율</span><div class="ratio-val" id="ratio-out">–</div></div>
       </div>
     </fieldset>
 
@@ -224,9 +227,9 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
         <label class="f">디스트리뷰터 회전수<input id="f-dist" type="number" inputmode="numeric" placeholder="3"></label>
         <label class="f">탬핑 횟수<input id="f-tamp" type="number" inputmode="numeric" placeholder="1"></label>
         <label class="f">프리인퓨전 (초)<input id="f-pi" type="number" inputmode="decimal" placeholder="8"></label>
-        <label class="f">추출 시간 (초, 버튼부터)<input id="f-etime" type="number" inputmode="decimal" placeholder="30"></label>
-        <div class="hint full" style="margin-top:-6px">추출 시간은 버튼 누른 순간부터 멈출 때까지예요 (프리인퓨전 포함).</div>
+        <label class="f">추출 시간 (초)<input id="f-etime" type="number" inputmode="decimal" placeholder="30"></label>
         <label class="f">추출량 (g)<input id="f-yield" type="number" inputmode="decimal" step="0.1" placeholder="45"></label>
+        <div class="hint full" style="margin-top:-6px">추출 시간은 버튼 누른 순간부터 멈출 때까지예요 (프리인퓨전 포함).</div>
         <div class="f full"><span>음료</span><div class="seg seg3" id="drink-seg"><button type="button" data-drink="straight" aria-selected="true">스트레이트</button><button type="button" data-drink="americano" aria-selected="false">아메리카노</button><button type="button" data-drink="latte" aria-selected="false">라떼</button></div></div>
         <label class="check"><input id="f-iced" type="checkbox"> 아이스</label>
         <label class="f" id="add-wrap" hidden><span id="add-label">우유 (g)</span><input id="f-add" type="number" inputmode="decimal" placeholder="170"></label>
@@ -791,8 +794,8 @@ function updateRatio(){
   const dose=num($('#f-dose').value);
   const out = method==='espresso' ? num($('#f-yield').value) : num($('#f-water').value);
   const r = ratio(dose,out);
-  const o = $('#ratio-out'); o.textContent='비율 '; const b=el('b',null, r?`1 : ${r}`:'–'); o.append(b);
-  if (method==='espresso') o.append(el('span',null,'  (추출량 ÷ 원두)')); else o.append(el('span',null,'  (물 ÷ 원두)'));
+  $('#ratio-out').textContent = r?`1 : ${r}`:'–';
+  $('#ratio-label').textContent = method==='espresso' ? '비율 (추출량÷원두)' : '비율 (물÷원두)';
 }
 ['#f-dose','#f-water','#f-yield'].forEach(s=>$(s).addEventListener('input',updateRatio));
 
@@ -1375,7 +1378,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03l';
+const APP_VERSION='2026-12-03m';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
