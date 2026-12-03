@@ -102,9 +102,9 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .list{display:flex;flex-direction:column;gap:10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card.has-bar{position:relative;padding-left:26px}
-.flavor-bar{position:absolute;left:10px;top:14px;bottom:14px;width:6px;border-radius:3px}
+.flavor-bar{position:absolute;left:10px;top:14px;bottom:14px;width:6px;border-radius:3px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)}
 .flavor-preview{display:flex;flex-direction:column;gap:4px}
-.flavor-preview .strip{height:8px;border-radius:4px;background:var(--sunk)}
+.flavor-preview .strip{height:8px;border-radius:4px;background:var(--sunk);box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)}
 .flavor-preview .ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .card .bean{font-weight:600;font-size:16px;overflow-wrap:anywhere}
@@ -805,8 +805,8 @@ const DESC = [
   ['sweet','단맛의 성격',['꿀','캐러멜·흑설탕','백설탕·깔끔한 단맛','과일 단맛','초콜릿 단맛'],false],
   ['bitter','쓴맛의 성격',['다크초콜릿·카카오','기분 좋은 쌉쌀함','한약·약초'],false],
   ['flavor','향미 · 과일',['딸기','블루베리','라즈베리·체리','적포도','핵과(복숭아·자두)','시트러스','사과·배·청포도','열대과일·리치','건과일'],false],
-  ['flavor','향미 · 꽃·차',['자스민·흰 꽃','장미','히비스커스','홍차·얼그레이','녹차','허브'],false],
-  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','곡물·토스트','스모키','향신료','발효·와인'],false],
+  ['flavor','향미 · 꽃·차',['자스민·흰 꽃','장미','히비스커스','얼그레이','녹차','허브'],false],
+  ['flavor','향미 · 달콤·고소',['초콜릿','견과','바닐라','곡물·토스트','스모키','발효·와인'],false],
   ['body','질감',['물 같은','홍차 같은','실키','시럽 같은','크리미','묵직함'],false],
   ['off','아쉬운 점',['떫음','텁텁함','쓴 탄맛','종이맛','풋내·식물성','밍밍함','과발효(술 냄새)'],true]
 ];
@@ -816,7 +816,7 @@ const CHIP_ALIAS = { '캐러멜':'캐러멜·흑설탕','흑설탕':'캐러멜·
   '자몽':'레몬·시트러스','시큼함(덜 추출)':'시큼·날카로움(덜 추출)','날카로움':'시큼·날카로움(덜 추출)',
   '사과·배':'사과·배·청포도','청포도':'사과·배·청포도','열대과일':'열대과일·리치','리치':'열대과일·리치',
   '자스민':'자스민·흰 꽃','꽃(자스민)':'자스민·흰 꽃','난꽃':'자스민·흰 꽃','오렌지 꽃':'자스민·흰 꽃',
-  '홍차':'홍차·얼그레이','얼그레이':'홍차·얼그레이','고소한 곡물':'곡물·토스트','토스트·빵':'곡물·토스트' };
+  '고소한 곡물':'곡물·토스트','토스트·빵':'곡물·토스트' };
 const mapWords = a => [...new Set((a||[]).map(w=>CHIP_ALIAS[w]||w))];
 const AROMA_STEPS = [['dry','분쇄 직후'],['wet','추출한 컵']];
 const OFF_WORDS = new Set([...DESC,...AROMA_GROUPS].filter(d=>d[3]).flatMap(d=>d[2]));
@@ -825,16 +825,19 @@ const STRENGTH = ['아주 묽음','묽음','적당','진함','아주 진함'];
 const LIKING = {1:'아주 별로',2:'별로',3:'조금 아쉬움',4:'그럭저럭',5:'보통',6:'괜찮음',7:'좋음',8:'아주 좋음',9:'최고'};
 const EXTRACT = ['많이 아쉬움','아쉬움','보통','잘 내림','아주 잘 내림'];
 const DRINK = {straight:'스트레이트', americano:'아메리카노', latte:'라떼'};
-/* flavor colour bar: chips are grouped into six colour families; each temperature shows the family picked most
+/* flavor colour bar: chips are grouped into colour families; each temperature shows the family picked most
    (ties → the one picked first). The bar runs 뜨거울 때 → 따뜻할 때 → 식었을 때. Off-notes and textures have no colour. */
-const FAMILY_COLOR = { red:'#e0566b', purple:'#7b5aa6', orange:'#f2a65a', yellow:'#f3d36b', green:'#9cbf6a', brown:'#a8744a' };
+const FAMILY_COLOR = { red:'#e0566b', pink:'#f2a0b5', purple:'#7b5aa6', orange:'#f2a65a', yellow:'#f3d36b', green:'#9cbf6a', brown:'#a8744a', white:'#efe9dc', black:'#3a3633' };
 const CHIP_FAMILY = {
-  '딸기':'red','라즈베리·체리':'red','베리 산미':'red','장미':'red','히비스커스':'red',
+  '딸기':'red','라즈베리·체리':'red','베리 산미':'red','히비스커스':'red','과일 단맛':'red',
+  '열대과일·리치':'pink','장미':'pink',
   '블루베리':'purple','적포도':'purple','베리':'purple','와인 같은':'purple','발효·와인':'purple','건과일':'purple',
-  '핵과(복숭아·자두)':'orange','열대과일·리치':'orange','시트러스':'orange','과일 단맛':'orange',
-  '레몬·시트러스':'yellow','꿀':'yellow','자스민·흰 꽃':'yellow','백설탕·깔끔한 단맛':'yellow','바닐라':'yellow',
-  '사과·청포도':'green','사과·배·청포도':'green','녹차':'green','허브':'green',
-  '캐러멜·흑설탕':'brown','초콜릿':'brown','초콜릿 단맛':'brown','다크초콜릿·카카오':'brown','견과':'brown','곡물·토스트':'brown','향신료':'brown','스모키':'brown','홍차·얼그레이':'brown','기분 좋은 쌉쌀함':'brown','한약·약초':'brown' };
+  '핵과(복숭아·자두)':'orange','꿀':'orange','바닐라':'orange',
+  '레몬·시트러스':'yellow','시트러스':'yellow',
+  '사과·청포도':'green','사과·배·청포도':'green','녹차':'green','허브':'green','자스민·흰 꽃':'green','얼그레이':'green',
+  '캐러멜·흑설탕':'brown','초콜릿':'brown','초콜릿 단맛':'brown','다크초콜릿·카카오':'brown','견과':'brown','기분 좋은 쌉쌀함':'brown','곡물·토스트':'brown',
+  '백설탕·깔끔한 단맛':'white',
+  '스모키':'black','한약·약초':'black' };
 function dominantColor(words){
   const count={}, first={};
   words.forEach((w,i)=>{ const f=CHIP_FAMILY[w]; if(!f) return; count[f]=(count[f]||0)+1; if(!(f in first)) first[f]=i; });
@@ -1366,7 +1369,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03i';
+const APP_VERSION='2026-12-03k';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
