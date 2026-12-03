@@ -213,7 +213,7 @@
      }
     },
     "strength": 3,
-    "extract": null,
+    "extract": 4,
     "desc": {
      "acid": [
       "레몬·시트러스"
@@ -248,7 +248,7 @@
    },
    "notes": "잘 내린듯.",
    "nextTry": "",
-   "updatedAt": 1796281452998,
+   "updatedAt": 1796281485167,
    "id": "mx71cn9ynwi9a3"
   }
  ],
