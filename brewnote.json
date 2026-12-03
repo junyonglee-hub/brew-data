@@ -102,6 +102,166 @@
    "nextTry": "1클릭 굵게",
    "updatedAt": 1796195634274,
    "id": "mx5pfksr8evb1z"
+  },
+  {
+   "ts": 1796269620000,
+   "method": "brew",
+   "bean": "아이덴티티 커피랩 에티오피아 시다마 부라 아게나 허니",
+   "beanId": "mx5ihm0me0b73w",
+   "beanInfo": {
+    "roaster": "아이덴티티 커피랩",
+    "country": "Ethiopia",
+    "region": "Heri Agena, Bura, Sidama",
+    "farm": "Karamo Station",
+    "variety": "74158",
+    "process": "Honey",
+    "roastDate": "2026-11-19",
+    "roastLevel": "Extra light"
+   },
+   "grinder": "코만단테",
+   "grind": "코만단테 20",
+   "temp": 92,
+   "dose": 16,
+   "brew": {
+    "dripper": "오리가미",
+    "filter": "오리가미 웨이브 01",
+    "recipeId": "mx5i5caxv7dsv8",
+    "recipeName": "티티랩 오리가미",
+    "water": 260,
+    "timeSec": 135
+   },
+   "esp": null,
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": {
+      "sip": [
+       [
+        "쓴맛",
+        "단맛"
+       ],
+       [
+        "캐러멜"
+       ],
+       [
+        "캐러멜"
+       ],
+       [
+        "캐러멜",
+        "흑설탕",
+        "기분 좋은 쌉쌀함"
+       ]
+      ],
+      "finishSec": null,
+      "memo": "달콤, 고소, 카라멜"
+     },
+     "warm": {
+      "sip": [
+       [
+        "신맛",
+        "단맛"
+       ],
+       [
+        "레몬·시트러스",
+        "시트러스",
+        "꿀",
+        "녹차"
+       ],
+       [
+        "사과·청포도",
+        "기분 좋은 쌉쌀함",
+        "자스민",
+        "오렌지 꽃"
+       ],
+       [
+        "쓴맛",
+        "홍차 같은",
+        "홍차",
+        "고소한 곡물"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "cool": {
+      "sip": [
+       [
+        "자스민",
+        "난꽃"
+       ],
+       [
+        "신맛",
+        "쓴맛",
+        "사과·청포도",
+        "기분 좋은 쌉쌀함",
+        "자스민",
+        "난꽃",
+        "녹차",
+        "홍차"
+       ],
+       [
+        "쓴맛",
+        "감칠맛",
+        "캐러멜",
+        "기분 좋은 쌉쌀함",
+        "허브",
+        "녹차",
+        "홍차",
+        "홍차 같은"
+       ],
+       [
+        "쓴맛",
+        "기분 좋은 쌉쌀함",
+        "흑설탕",
+        "시트러스",
+        "자스민",
+        "녹차"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     }
+    },
+    "strength": 3,
+    "desc": {
+     "acid": [
+      "레몬·시트러스"
+     ],
+     "sweet": [
+      "캐러멜",
+      "꿀"
+     ],
+     "bitter": [
+      "기분 좋은 쌉쌀함"
+     ],
+     "flavor": [
+      "시트러스",
+      "자스민",
+      "난꽃",
+      "녹차",
+      "홍차",
+      "오렌지 꽃",
+      "고소한 곡물"
+     ],
+     "body": [
+      "홍차 같은"
+     ],
+     "off": []
+    },
+    "aroma": {
+     "dry": [],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": false,
+    "balance": true,
+    "liking": 5
+   },
+   "notes": "",
+   "nextTry": "",
+   "updatedAt": 1796270960085,
+   "id": "mx71cn9ynwi9a3"
   }
  ],
  "recipes": [
