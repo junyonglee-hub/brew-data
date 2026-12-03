@@ -71,6 +71,7 @@ input[type="range"]{padding:0;border:0;background:transparent;accent-color:var(-
 .order .step{background:var(--sunk);border-radius:6px;padding:3px 9px}
 .order .arrow{color:var(--muted)}
 .hint{font-size:12px;color:var(--muted)}
+.limit-hint{color:var(--acid);font-weight:500}
 .btn{border:0;border-radius:var(--r);padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .btn.small{padding:6px 10px;font-size:13px;font-weight:500}
@@ -828,6 +829,8 @@ $('#desc-groups').replaceWith(Object.assign(chipGroup(DESC,(k,w)=>T.desc[k].incl
 const STEP_ROWS=[{key:'a',label:'향'}, ...SIP.map((label,i)=>({key:i,label}))];
 function stepWords(st,key){ if(!st) return []; return key==='a' ? (st.aroma||[]) : st.sip[key]; }
 function stepGroups(key){ return key==='a' ? AROMA_GROUPS : key===0 ? [BASIC] : [BASIC,...DESC]; }
+const CHIP_SOFT_MAX=3;
+function limitHint(box, n){ box.textContent = n>CHIP_SOFT_MAX ? `${CHIP_SOFT_MAX}개 이내를 권장해요 · 지금 ${n}개. 가장 강하게 느낀 것만 남겨 보세요.` : ''; box.hidden = n<=CHIP_SOFT_MAX; }
 function fillTags(tags, words){ tags.textContent=''; if(words.length) words.forEach(w=>tags.append(el('span','tag'+(OFF_WORDS.has(w)?' off':''),w))); else tags.append(el('span','none','—')); }
 function renderSteps(){
   const box=$('#sip-steps'); box.textContent='';
@@ -842,8 +845,10 @@ function renderSteps(){
     if(activeStep===key){
       const p=el('div','picker');
       if(key===0) p.append(el('div','hint','첫맛은 기본 맛 중에서만 골라요.'));
+      const lim=el('div','hint limit-hint'); lim.dataset.limit=String(key); limitHint(lim, stepWords(st,key).length);
       p.append(chipGroup(stepGroups(key),(k,w)=>stepWords(curStage(false),key).includes(w),
         (k,w)=>{ const s=curStage(true); if(key==='a' && !Array.isArray(s.aroma)) s.aroma=[]; const a=key==='a'?s.aroma:s.sip[key]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w); updateStepTags(key); renderStageMeta(); }));
+      p.append(lim);
       const nxt=STEP_ROWS[idx+1];
       const foot=el('div','picker-foot'); const next=el('button','btn small', nxt?`다음: ${nxt.label}`:'완료'); next.type='button';
       next.addEventListener('click',()=>{ activeStep = nxt ? nxt.key : null; renderSteps(); }); foot.append(next); p.append(foot);
@@ -853,7 +858,8 @@ function renderSteps(){
 }
 function updateStepTags(key){
   const row=[...$('#sip-steps').querySelectorAll('.step-row')].find(r=>r.dataset.key===String(key)); if(!row) return;
-  fillTags(row.querySelector('.tags'), stepWords(curStage(false),key));
+  const w=stepWords(curStage(false),key); fillTags(row.querySelector('.tags'), w);
+  const lim=$('#sip-steps').querySelector(`.limit-hint[data-limit="${key}"]`); if(lim) limitHint(lim, w.length);
 }
 function renderStageMeta(){
   const st=curStage(false);
@@ -882,7 +888,8 @@ function renderAroma(){
     if(activeAroma===key){
       const p=el('div','picker');
       p.append(chipGroup(AROMA_GROUPS,(k,w)=>T.aroma[key].includes(w),(k,w)=>{ const a=T.aroma[key]; const j=a.indexOf(w); if(j>=0) a.splice(j,1); else a.push(w);
-        const t2=row.querySelector('.tags'); t2.textContent=''; if(a.length) a.forEach(x=>t2.append(el('span','tag'+(OFF_WORDS.has(x)?' off':''),x))); else t2.append(el('span','none','—')); }));
+        fillTags(row.querySelector('.tags'), a); limitHint(alim, a.length); }));
+      const alim=el('div','hint limit-hint'); limitHint(alim, T.aroma[key].length); p.append(alim);
       const foot=el('div','picker-foot'); const next=el('button','btn small', key==='dry'?'다음: 추출한 컵':'완료'); next.type='button';
       next.addEventListener('click',()=>{ activeAroma = key==='dry' ? 'wet' : null; renderAroma(); }); foot.append(next); p.append(foot); box.append(p);
     }
@@ -1273,7 +1280,7 @@ $('#imp-file').addEventListener('change', async e=>{
 });
 
 /* ---------- auto update: new index.html on GitHub → reload ---------- */
-const APP_VERSION='2026-12-03a';
+const APP_VERSION='2026-12-03b';
 let lastCheck=0;
 async function checkUpdate(){
   if(Date.now()-lastCheck<30000) return; lastCheck=Date.now();
