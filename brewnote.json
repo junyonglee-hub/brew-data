@@ -119,7 +119,7 @@
     "roastLevel": "Extra light"
    },
    "grinder": "코만단테",
-   "grind": "코만단테 20",
+   "grind": "21",
    "temp": 92,
    "dose": 16,
    "brew": {
@@ -260,7 +260,7 @@
    },
    "notes": "",
    "nextTry": "",
-   "updatedAt": 1796270960085,
+   "updatedAt": 1796270985791,
    "id": "mx71cn9ynwi9a3"
   }
  ],
