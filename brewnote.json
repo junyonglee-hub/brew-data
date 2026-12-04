@@ -253,6 +253,146 @@
    "nextTry": "",
    "updatedAt": 1796281485167,
    "id": "mx71cn9ynwi9a3"
+  },
+  {
+   "ts": 1796359560000,
+   "method": "brew",
+   "bean": "아이덴티티 커피랩 에티오피아 시다마 부라 아게나 허니",
+   "beanId": "mx5ihm0me0b73w",
+   "beanInfo": {
+    "roaster": "아이덴티티 커피랩",
+    "country": "Ethiopia",
+    "region": "Heri Agena, Bura, Sidama",
+    "farm": "Karamo Station",
+    "variety": "74158",
+    "process": "Honey",
+    "roastDate": "2026-11-19",
+    "roastLevel": "Extra light"
+   },
+   "grinder": "코만단테",
+   "grind": "21",
+   "temp": 92,
+   "dose": 16,
+   "brew": {
+    "dripper": "오리가미",
+    "filter": "오리가미 웨이브 01",
+    "recipeId": "mx5i5caxv7dsv8",
+    "recipeName": "티티랩 오리가미",
+    "water": 260,
+    "timeSec": 140
+   },
+   "esp": null,
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": {
+      "aroma": [
+       "곡물·토스트"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "캐러멜·흑설탕"
+       ],
+       [
+        "캐러멜·흑설탕"
+       ],
+       [
+        "자스민·흰 꽃"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "warm": {
+      "aroma": [
+       "자스민·흰 꽃",
+       "시트러스"
+      ],
+      "sip": [
+       [
+        "신맛"
+       ],
+       [
+        "레몬·시트러스"
+       ],
+       [
+        "홍차 같은"
+       ],
+       [
+        "과일 단맛"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "cool": {
+      "aroma": [
+       "곡물·토스트"
+      ],
+      "sip": [
+       [
+        "신맛"
+       ],
+       [
+        "레몬·시트러스",
+        "과일 단맛",
+        "시트러스",
+        "히비스커스"
+       ],
+       [
+        "실키",
+        "곡물·토스트"
+       ],
+       [
+        "녹차",
+        "홍차 같은"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     }
+    },
+    "strength": 3,
+    "extract": 4,
+    "desc": {
+     "acid": [
+      "레몬·시트러스"
+     ],
+     "sweet": [
+      "캐러멜·흑설탕",
+      "과일 단맛"
+     ],
+     "bitter": [],
+     "flavor": [
+      "자스민·흰 꽃",
+      "시트러스",
+      "히비스커스",
+      "곡물·토스트",
+      "녹차"
+     ],
+     "body": [
+      "홍차 같은",
+      "실키"
+     ],
+     "off": []
+    },
+    "aroma": {
+     "dry": [],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": true,
+    "balance": false,
+    "liking": 6
+   },
+   "notes": "어제보다 단맛이 더 올라왔다. 물줄기를 얇게 해서 그런가",
+   "nextTry": "",
+   "updatedAt": 1796360259310,
+   "id": "mx8iimzyf126pk"
   }
  ],
  "recipes": [
