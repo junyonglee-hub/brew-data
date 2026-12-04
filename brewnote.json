@@ -440,10 +440,13 @@
    "cupNotes": "Hibiscus, Lychee, Shine muscat, White sugar",
    "price": "15400",
    "weight": "100",
-   "finished": false,
-   "updatedAt": 1796273981697,
+   "finished": true,
+   "updatedAt": 1796363350814,
    "createdAt": 1796189760000,
-   "id": "mx5ihm0me0b73w"
+   "id": "mx5ihm0me0b73w",
+   "rating": 3,
+   "ratingNote": "과다/과소추출 시 신맛 + 풀맛이 났음. 알맞게 내렸을 때는 꽤 단 자스민 향이 많이 남. 그러나 특별한 맛이나 향 등은 나지 않음. 그냥 기본적인 스페셜티 커피.",
+   "finishedAt": 1796363350814
   },
   {
    "alias": "검은새끼돼지 워커",
