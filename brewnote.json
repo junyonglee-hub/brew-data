@@ -393,6 +393,145 @@
    "nextTry": "",
    "updatedAt": 1796360259310,
    "id": "mx8iimzyf126pk"
+  },
+  {
+   "ts": 1796613480000,
+   "method": "brew",
+   "bean": "26/12 클라리멘토 #284",
+   "beanId": "mxcpjry56a94tt",
+   "beanInfo": {
+    "roaster": "클라리멘토",
+    "country": "Ethiopia",
+    "region": "Gonjobe, Bensa, Sidama",
+    "farm": "Basha Bekele, Matarancho Lot",
+    "variety": "74158",
+    "process": "Natural",
+    "roastDate": "2026-11-30",
+    "roastLevel": "Light"
+   },
+   "grinder": "코만단테",
+   "grind": "코만단테 23",
+   "temp": 93,
+   "dose": 16,
+   "brew": {
+    "dripper": "하리오 V60 02",
+    "filter": "하리오 V60 02",
+    "recipeId": "mx5v5jn8pkn21l",
+    "recipeName": "26/12 클라리멘토 월픽",
+    "water": 250,
+    "timeSec": 165
+   },
+   "esp": null,
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": {
+      "aroma": [
+       "향이 약함"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "곡물·토스트"
+       ],
+       [
+        "라즈베리·체리"
+       ],
+       [
+        "라즈베리·체리"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "warm": {
+      "aroma": [
+       "딸기"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "라즈베리·체리",
+        "과일 단맛",
+        "베리 산미"
+       ],
+       [
+        "딸기"
+       ],
+       [
+        "꿀",
+        "과일 단맛"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "cool": {
+      "aroma": [
+       "라즈베리·체리"
+      ],
+      "sip": [
+       [
+        "신맛"
+       ],
+       [
+        "베리 산미"
+       ],
+       [
+        "딸기"
+       ],
+       [
+        "얼그레이",
+        "홍차 같은"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     }
+    },
+    "strength": 4,
+    "extract": 3,
+    "desc": {
+     "acid": [
+      "베리 산미"
+     ],
+     "sweet": [
+      "과일 단맛",
+      "꿀"
+     ],
+     "bitter": [],
+     "flavor": [
+      "곡물·토스트",
+      "라즈베리·체리",
+      "딸기",
+      "얼그레이"
+     ],
+     "body": [
+      "홍차 같은"
+     ],
+     "off": []
+    },
+    "aroma": {
+     "dry": [
+      "곡물·토스트",
+      "라즈베리·체리"
+     ],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": false,
+    "balance": false,
+    "liking": 6
+   },
+   "notes": "취향 맞는 원두, 최적화 안된 추출",
+   "nextTry": "1클릭 풀어서",
+   "updatedAt": 1796617652429,
+   "id": "mxcrrgstwctdm4"
   }
  ],
  "recipes": [
