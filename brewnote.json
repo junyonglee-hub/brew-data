@@ -502,6 +502,24 @@
    "finished": false,
    "updatedAt": 1796613713060,
    "id": "mxcpf15wwqjez6"
+  },
+  {
+   "alias": "26/12 클라리멘토 #284",
+   "roaster": "클라리멘토",
+   "country": "Ethiopia",
+   "blendRatio": "",
+   "region": "Gonjobe, Bensa, Sidama",
+   "farm": "Basha Bekele, Matarancho Lot",
+   "variety": "74158",
+   "roastDate": "2026-11-30",
+   "process": "Natural",
+   "roastLevel": "Light",
+   "cupNotes": "Red berries, Peach, Grape juice",
+   "price": "25000",
+   "weight": "150",
+   "finished": false,
+   "updatedAt": 1796613934397,
+   "id": "mxcpjry56a94tt"
   }
  ],
  "gear": {
