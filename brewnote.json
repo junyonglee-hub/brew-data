@@ -495,7 +495,7 @@
      }
     },
     "strength": 4,
-    "extract": 3,
+    "extract": 2,
     "desc": {
      "acid": [
       "베리 산미"
@@ -526,11 +526,11 @@
     },
     "clean": false,
     "balance": false,
-    "liking": 6
+    "liking": 5
    },
    "notes": "취향 맞는 원두, 최적화 안된 추출",
    "nextTry": "1클릭 풀어서",
-   "updatedAt": 1796617652429,
+   "updatedAt": 1796617758867,
    "id": "mxcrrgstwctdm4"
   }
  ],
