@@ -410,7 +410,7 @@
     "roastLevel": "Light"
    },
    "grinder": "코만단테",
-   "grind": "코만단테 23",
+   "grind": "23",
    "temp": 93,
    "dose": 16,
    "brew": {
@@ -532,9 +532,9 @@
     "balance": false,
     "liking": 5
    },
-   "notes": "취향 맞는 원두, 최적화 안된 추출",
+   "notes": "Bloom 때 swirling 진행\n취향 맞는 원두, 최적화 안된 추출",
    "nextTry": "1클릭 풀어서",
-   "updatedAt": 1796617795793,
+   "updatedAt": 1796619012571,
    "id": "mxcrrgstwctdm4"
   }
  ],
