@@ -484,6 +484,24 @@
    "finished": false,
    "updatedAt": 1796349385233,
    "id": "mx5r816jxwyt15"
+  },
+  {
+   "alias": "26/12 클라리멘토 #261",
+   "roaster": "클라리멘토",
+   "country": "Ethiopia",
+   "blendRatio": "",
+   "region": "Murago (Dume)",
+   "farm": "Safo Main",
+   "variety": "74158",
+   "roastDate": "2026-12-01",
+   "process": "Zero Fermentation Washed",
+   "roastLevel": "Light",
+   "cupNotes": "Bergamot, Green grape candy, Black tea",
+   "price": "20000",
+   "weight": "150",
+   "finished": false,
+   "updatedAt": 1796613713060,
+   "id": "mxcpf15wwqjez6"
   }
  ],
  "gear": {
