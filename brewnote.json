@@ -536,6 +536,137 @@
    "nextTry": "불균일 추출 (살짝 과추출) 의심됨.\n디개싱이 부족했거나, 1클릭 풀어서",
    "updatedAt": 1796619041403,
    "id": "mxcrrgstwctdm4"
+  },
+  {
+   "ts": 1796704380000,
+   "method": "brew",
+   "bean": "26/12 클라리멘토 #261 (공구)",
+   "beanId": "mxcpf15wwqjez6",
+   "beanInfo": {
+    "roaster": "클라리멘토",
+    "country": "Ethiopia",
+    "region": "Murago (Dume)",
+    "farm": "Safo Main",
+    "variety": "74158",
+    "process": "Zero Fermentation Washed",
+    "roastDate": "2026-12-01",
+    "roastLevel": "Light"
+   },
+   "grinder": "코만단테",
+   "grind": "23",
+   "temp": 93,
+   "dose": 16,
+   "brew": {
+    "dripper": "하리오 V60 02",
+    "filter": "하리오 V60 02",
+    "recipeId": "mx5v5jn8pkn21l",
+    "recipeName": "26/12 클라리멘토 월픽",
+    "water": 250,
+    "timeSec": 165
+   },
+   "esp": null,
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": {
+      "aroma": [
+       "캐러멜·흑설탕"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "녹차"
+       ],
+       [
+        "레몬·시트러스"
+       ],
+       [
+        "캐러멜·흑설탕"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "warm": {
+      "aroma": [
+       "자스민·흰 꽃"
+      ],
+      "sip": [
+       [
+        "신맛"
+       ],
+       [
+        "레몬·시트러스"
+       ],
+       [
+        "기분 좋은 쌉쌀함"
+       ],
+       [
+        "녹차"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "cool": {
+      "aroma": [],
+      "sip": [
+       [
+        "신맛"
+       ],
+       [
+        "시큼·날카로움(덜 추출)",
+        "자스민·흰 꽃"
+       ],
+       [
+        "녹차"
+       ],
+       [
+        "레몬·시트러스"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     }
+    },
+    "strength": 2,
+    "extract": 3,
+    "desc": {
+     "acid": [
+      "레몬·시트러스",
+      "시큼·날카로움(덜 추출)"
+     ],
+     "sweet": [
+      "캐러멜·흑설탕"
+     ],
+     "bitter": [
+      "기분 좋은 쌉쌀함"
+     ],
+     "flavor": [
+      "녹차",
+      "자스민·흰 꽃"
+     ],
+     "body": [],
+     "off": []
+    },
+    "aroma": {
+     "dry": [],
+     "wet": [
+      "자스민·흰 꽃"
+     ],
+     "memo": ""
+    },
+    "clean": true,
+    "balance": false,
+    "liking": 5
+   },
+   "notes": "워시드라 그런가 디개싱이 부족한데도 맛이 너무 튀지 않았음.",
+   "nextTry": "갈고 5분 기다려보기",
+   "updatedAt": 1796705452093,
+   "id": "mxe81bgdroy27z"
   }
  ],
  "recipes": [
