@@ -707,18 +707,42 @@
     "mode": "detail",
     "stages": {
      "hot": null,
-     "warm": null,
+     "warm": {
+      "aroma": [
+       "곡물·토스트"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "기분 좋은 쌉쌀함"
+       ],
+       [
+        "시큼·날카로움(덜 추출)"
+       ],
+       [
+        "견과"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
      "cool": null
     },
     "strength": 3,
-    "extract": 2,
+    "extract": 3,
     "desc": {
-     "acid": [],
+     "acid": [
+      "시큼·날카로움(덜 추출)"
+     ],
      "sweet": [],
      "bitter": [
       "기분 좋은 쌉쌀함"
      ],
-     "flavor": [],
+     "flavor": [
+      "견과"
+     ],
      "body": [
       "묵직함",
       "크리미"
@@ -730,13 +754,13 @@
      "wet": [],
      "memo": ""
     },
-    "clean": false,
+    "clean": true,
     "balance": false,
-    "liking": 4
+    "liking": 5
    },
    "notes": "",
    "nextTry": "",
-   "updatedAt": 1796775028269,
+   "updatedAt": 1796775900144,
    "id": "mxfdgkrx43tzkl"
   }
  ],
