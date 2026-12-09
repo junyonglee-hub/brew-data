@@ -667,6 +667,77 @@
    "nextTry": "갈고 5분 기다려보기",
    "updatedAt": 1796705452093,
    "id": "mxe81bgdroy27z"
+  },
+  {
+   "ts": 1796774880000,
+   "method": "espresso",
+   "bean": "26/12 클라리멘토 누베그리스",
+   "beanId": "mx5r816jxwyt15",
+   "beanInfo": {
+    "roaster": "클라리멘토",
+    "country": "Brazil, Uganda, Colombia, Guatemala",
+    "region": "Sul de Minas, , La Plata (Huila), Palencia",
+    "farm": "Das Almas, Impala, , El Socorro",
+    "variety": ", , , Red Catuai",
+    "process": "Pulped Natural, Natural, Washed, Washed",
+    "roastDate": "2026-11-30",
+    "roastLevel": "Medium dark",
+    "blendRatio": "30, 30, 20, 20"
+   },
+   "grinder": "ITOP03",
+   "grind": "3.5",
+   "temp": 92,
+   "dose": 19,
+   "brew": null,
+   "esp": {
+    "rdt": true,
+    "wdt": false,
+    "wdtCount": null,
+    "distRot": 2,
+    "tamp": 2,
+    "piSec": 5,
+    "timeSec": 37,
+    "yield": 40,
+    "drink": "straight",
+    "iced": false,
+    "addG": null
+   },
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": null,
+     "warm": null,
+     "cool": null
+    },
+    "strength": 3,
+    "extract": 2,
+    "desc": {
+     "acid": [],
+     "sweet": [],
+     "bitter": [
+      "기분 좋은 쌉쌀함"
+     ],
+     "flavor": [],
+     "body": [
+      "묵직함",
+      "크리미"
+     ],
+     "off": []
+    },
+    "aroma": {
+     "dry": [],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": false,
+    "balance": false,
+    "liking": 4
+   },
+   "notes": "",
+   "nextTry": "",
+   "updatedAt": 1796775028269,
+   "id": "mxfdgkrx43tzkl"
   }
  ],
  "recipes": [
