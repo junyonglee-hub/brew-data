@@ -762,6 +762,98 @@
    "nextTry": "",
    "updatedAt": 1796775900144,
    "id": "mxfdgkrx43tzkl"
+  },
+  {
+   "ts": 1797126540000,
+   "method": "espresso",
+   "bean": "26/12 클라리멘토 누베그리스",
+   "beanId": "mx5r816jxwyt15",
+   "beanInfo": {
+    "roaster": "클라리멘토",
+    "country": "Brazil, Uganda, Colombia, Guatemala",
+    "region": "Sul de Minas, , La Plata (Huila), Palencia",
+    "farm": "Das Almas, Impala, , El Socorro",
+    "variety": ", , , Red Catuai",
+    "process": "Pulped Natural, Natural, Washed, Washed",
+    "roastDate": "2026-11-30",
+    "roastLevel": "Medium dark",
+    "blendRatio": "30, 30, 20, 20"
+   },
+   "grinder": "ITOP03",
+   "grind": "3.25",
+   "temp": 92,
+   "dose": 12,
+   "brew": null,
+   "esp": {
+    "rdt": true,
+    "wdt": false,
+    "wdtCount": null,
+    "distRot": null,
+    "tamp": 2,
+    "piSec": 5,
+    "timeSec": 35,
+    "yield": 25,
+    "drink": "straight",
+    "iced": false,
+    "addG": null
+   },
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": null,
+     "warm": {
+      "aroma": [
+       "곡물·토스트"
+      ],
+      "sip": [
+       [
+        "쓴맛"
+       ],
+       [
+        "기분 좋은 쌉쌀함"
+       ],
+       [
+        "베리 산미"
+       ],
+       [
+        "기분 좋은 쌉쌀함"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "cool": null
+    },
+    "strength": 3,
+    "extract": 5,
+    "desc": {
+     "acid": [
+      "베리 산미"
+     ],
+     "sweet": [],
+     "bitter": [
+      "기분 좋은 쌉쌀함"
+     ],
+     "flavor": [],
+     "body": [],
+     "off": []
+    },
+    "aroma": {
+     "dry": [
+      "곡물·토스트"
+     ],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": true,
+    "balance": true,
+    "liking": 7
+   },
+   "notes": "",
+   "nextTry": "",
+   "updatedAt": 1797126709865,
+   "id": "mxl6uc159sgsay"
   }
  ],
  "recipes": [
