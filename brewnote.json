@@ -940,6 +940,92 @@
    "nextTry": "",
    "updatedAt": 1797213749043,
    "id": "mxmmnvw33dmj4y"
+  },
+  {
+   "ts": 1797824880000,
+   "method": "brew",
+   "bean": "26/12 클라리멘토 #309 멕시코 게이샤",
+   "beanId": "mxwqsbe4cpnvgx",
+   "beanInfo": {
+    "roaster": "클라리멘토",
+    "country": "Mexico",
+    "region": "Ocozocoautla, Chiapas",
+    "farm": "El Cuervo",
+    "variety": "Geisha",
+    "process": "Natural",
+    "roastDate": "2026-12-08",
+    "roastLevel": "Extra light"
+   },
+   "grinder": "코만단테",
+   "grind": "코만단테 23",
+   "temp": 93,
+   "dose": 16,
+   "brew": {
+    "dripper": "하리오 V60 02",
+    "filter": "하리오 V60 02",
+    "recipeId": "mx5v5jn8pkn21l",
+    "recipeName": "26/12 클라리멘토 월픽",
+    "water": 250,
+    "timeSec": 165
+   },
+   "esp": null,
+   "t2": {
+    "v": 3,
+    "mode": "detail",
+    "stages": {
+     "hot": {
+      "aroma": [
+       "곡물·토스트"
+      ],
+      "sip": [
+       [
+        "단맛"
+       ],
+       [
+        "사과·청포도"
+       ],
+       [
+        "캐러멜·흑설탕"
+       ],
+       [
+        "기분 좋은 쌉쌀함"
+       ]
+      ],
+      "finishSec": null,
+      "memo": ""
+     },
+     "warm": null,
+     "cool": null
+    },
+    "strength": null,
+    "extract": null,
+    "desc": {
+     "acid": [
+      "사과·청포도"
+     ],
+     "sweet": [
+      "캐러멜·흑설탕"
+     ],
+     "bitter": [
+      "기분 좋은 쌉쌀함"
+     ],
+     "flavor": [],
+     "body": [],
+     "off": []
+    },
+    "aroma": {
+     "dry": [],
+     "wet": [],
+     "memo": ""
+    },
+    "clean": false,
+    "balance": false,
+    "liking": 5
+   },
+   "notes": "",
+   "nextTry": "",
+   "updatedAt": 1797825908155,
+   "id": "mxwr4kvv7wdiyq"
   }
  ],
  "recipes": [
