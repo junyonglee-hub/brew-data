@@ -1171,6 +1171,24 @@
    "finished": false,
    "updatedAt": 1797825886314,
    "id": "mxwqsbe4cpnvgx"
+  },
+  {
+   "alias": "포항 아라비카 브라질 세라도",
+   "roaster": "Arabica",
+   "country": "Brazil",
+   "blendRatio": "",
+   "region": "Cerrado",
+   "farm": "",
+   "variety": "Arabica",
+   "roastDate": "2026-12-17",
+   "process": "",
+   "roastLevel": "",
+   "cupNotes": "",
+   "price": "17000",
+   "weight": "200",
+   "finished": false,
+   "updatedAt": 1797826536087,
+   "id": "mxwri1efql0l9u"
   }
  ],
  "gear": {
